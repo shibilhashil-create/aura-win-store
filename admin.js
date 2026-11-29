@@ -29,6 +29,8 @@ const dom = {
   settingWhatsapp: document.getElementById("settingWhatsapp"),
   settingInsideFee: document.getElementById("settingInsideFee"),
   settingOutsideFee: document.getElementById("settingOutsideFee"),
+  settingUpiId: document.getElementById("settingUpiId"),
+  settingUpiName: document.getElementById("settingUpiName"),
   githubSyncForm: document.getElementById("githubSyncForm"),
   ghOwner: document.getElementById("ghOwner"),
   ghRepo: document.getElementById("ghRepo"),
@@ -176,6 +178,8 @@ function renderSettings() {
   dom.settingWhatsapp.value = catalog.whatsappNumber;
   dom.settingInsideFee.value = String(catalog.deliveryRates.inside_kerala.fee);
   dom.settingOutsideFee.value = String(catalog.deliveryRates.outside_kerala.fee);
+  if (dom.settingUpiId) dom.settingUpiId.value = catalog.upiId || "AURAMART.10030029@csbpay";
+  if (dom.settingUpiName) dom.settingUpiName.value = catalog.upiName || "AURA MART";
 }
 
 function getFilteredProducts() {
@@ -345,6 +349,8 @@ function bindEvents() {
     catalog.whatsappNumber = phone;
     catalog.deliveryRates.inside_kerala.fee = Math.max(0, Number(dom.settingInsideFee.value) || 0);
     catalog.deliveryRates.outside_kerala.fee = Math.max(0, Number(dom.settingOutsideFee.value) || 0);
+    if (dom.settingUpiId) catalog.upiId = dom.settingUpiId.value.trim() || catalog.upiId;
+    if (dom.settingUpiName) catalog.upiName = dom.settingUpiName.value.trim() || catalog.upiName;
     await persistCatalog("Store & delivery settings saved!");
   });
 

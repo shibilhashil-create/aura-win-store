@@ -5,6 +5,8 @@
 // Replace with your business WhatsApp number (include country code, no '+' or spaces)
 // Also editable live via admin.html (stored in catalog.json / localStorage)
 let WHATSAPP_NUMBER = window.AuraCatalog.DEFAULT_CATALOG.whatsappNumber;
+let UPI_ID = window.AuraCatalog.DEFAULT_CATALOG.upiId;
+let UPI_NAME = window.AuraCatalog.DEFAULT_CATALOG.upiName;
 
 // Delivery settings (editable via admin.html or catalog.json)
 let DELIVERY_RATES = window.AuraCatalog.DEFAULT_CATALOG.deliveryRates;
@@ -94,6 +96,16 @@ const els = {
   cartAmmoTitle: document.getElementById("cartAmmoTitle"),
   cartAmmoPrice: document.getElementById("cartAmmoPrice"),
   cartAmmoAddBtn: document.getElementById("cartAmmoAddBtn"),
+  toggleUpiBtn: document.getElementById("toggleUpiBtn"),
+  upiPaymentPanel: document.getElementById("upiPaymentPanel"),
+  upiPanelBadge: document.getElementById("upiPanelBadge"),
+  upiPayAmount: document.getElementById("upiPayAmount"),
+  upiPanelNote: document.getElementById("upiPanelNote"),
+  upiMerchantName: document.getElementById("upiMerchantName"),
+  upiIdText: document.getElementById("upiIdText"),
+  copyUpiBtn: document.getElementById("copyUpiBtn"),
+  upiDeepLinkBtn: document.getElementById("upiDeepLinkBtn"),
+  whatsappFallbackLink: document.getElementById("whatsappFallbackLink"),
   yearSpan: document.getElementById("yearSpan"),
 };
 
@@ -119,14 +131,22 @@ function calculateTotals() {
   const itemCount = entries.reduce((sum, entry) => sum + entry.qty, 0);
   const subtotal = entries.reduce((sum, entry) => sum + entry.lineTotal, 0);
 
-  const hasFreeDeliveryCombo = entries.some((entry) => entry.product.freeDelivery);
-  const isFreeDelivery = entries.length > 0 && hasFreeDeliveryCombo;
+  const hasFreeDeliveryCombo = entries.some(
+    (entry) => entry.product.freeDelivery || entry.product.category === "Combos"
+  );
+  const isInsideKerala = state.deliveryRegion === "inside_kerala";
+  const isFreeDelivery = entries.length > 0 && hasFreeDeliveryCombo && isInsideKerala;
 
   const regionConfig = DELIVERY_RATES[state.deliveryRegion] || DELIVERY_RATES.inside_kerala;
   const deliveryFee = entries.length === 0 ? 0 : isFreeDelivery ? 0 : regionConfig.fee;
   const grandTotal = subtotal + deliveryFee;
 
-  const freeReason = isFreeDelivery ? "Free Delivery combo applied" : "";
+  let freeReason = "";
+  if (isFreeDelivery) {
+    freeReason = "Free Kerala Delivery (Combo applied)";
+  } else if (entries.length > 0 && hasFreeDeliveryCombo && !isInsideKerala) {
+    freeReason = "Combo Free Delivery is Inside Kerala only";
+  }
 
   return {
     entries,
@@ -135,6 +155,8 @@ function calculateTotals() {
     deliveryFee,
     grandTotal,
     isFreeDelivery,
+    hasFreeDeliveryCombo,
+    isInsideKerala,
     freeReason,
     regionConfig,
   };
@@ -248,6 +270,8 @@ function renderCart() {
     deliveryFee,
     grandTotal,
     isFreeDelivery,
+    hasFreeDeliveryCombo,
+    isInsideKerala,
     freeReason,
   } = calculateTotals();
 
@@ -261,16 +285,21 @@ function renderCart() {
   if (entries.length === 0) {
     els.deliveryBanner.classList.remove("is-free");
     els.deliveryBannerText.textContent =
-      "Add a Free Delivery Combo to get FREE ₹0 Delivery!";
+      "Combos include FREE ₹0 Delivery inside Kerala!";
     els.deliveryProgressFill.style.width = "0%";
   } else if (isFreeDelivery) {
     els.deliveryBanner.classList.add("is-free");
-    els.deliveryBannerText.textContent = `🎉 You unlocked FREE Delivery (${freeReason})!`;
+    els.deliveryBannerText.textContent = "🎉 You unlocked FREE Kerala Delivery (Combo applied)!";
     els.deliveryProgressFill.style.width = "100%";
+  } else if (hasFreeDeliveryCombo && !isInsideKerala) {
+    els.deliveryBanner.classList.remove("is-free");
+    els.deliveryBannerText.textContent =
+      "Combo Free Delivery applies Inside Kerala only (+₹70 Outside Kerala).";
+    els.deliveryProgressFill.style.width = "0%";
   } else {
     els.deliveryBanner.classList.remove("is-free");
     els.deliveryBannerText.textContent =
-      "Tip: Add a Free Delivery Combo for FREE ₹0 Delivery!";
+      "Tip: All Combos include FREE Delivery inside Kerala!";
     els.deliveryProgressFill.style.width = "0%";
   }
 
@@ -320,9 +349,36 @@ function renderCart() {
   els.cartDeliveryFee.textContent = isFreeDelivery ? "FREE (₹0)" : formatINR(deliveryFee);
   els.cartDeliveryFee.style.color = isFreeDelivery ? "var(--accent-emerald)" : "";
   els.freeDeliveryReason.textContent = freeReason;
+  els.freeDeliveryReason.style.color = isFreeDelivery
+    ? "var(--accent-emerald)"
+    : "var(--text-secondary)";
   els.cartGrandTotal.textContent = formatINR(grandTotal);
 
+  updateUpiPaymentUI(grandTotal);
   renderAmmoUpsells();
+}
+
+function buildUpiPaymentUri(grandTotal) {
+  const amount = Number(grandTotal) > 0 ? Number(grandTotal).toFixed(2).replace(/\.00$/, "") : "0";
+  return (
+    `upi://pay?pa=${encodeURIComponent(UPI_ID)}` +
+    `&pn=${encodeURIComponent(UPI_NAME)}` +
+    `&am=${encodeURIComponent(amount)}` +
+    `&cu=INR` +
+    `&tn=${encodeURIComponent("Aura Win Order")}`
+  );
+}
+
+function updateUpiPaymentUI(grandTotal) {
+  if (!els.upiPaymentPanel) return;
+  const formatted = formatINR(grandTotal);
+  if (els.upiPayAmount) els.upiPayAmount.textContent = `Pay ${formatted}`;
+  if (els.upiMerchantName) els.upiMerchantName.textContent = UPI_NAME;
+  if (els.upiIdText) els.upiIdText.textContent = UPI_ID;
+  if (els.upiDeepLinkBtn) {
+    els.upiDeepLinkBtn.href = buildUpiPaymentUri(grandTotal);
+    els.upiDeepLinkBtn.textContent = `Pay ${formatted} via UPI App`;
+  }
 }
 
 // =========================================================
@@ -360,8 +416,14 @@ function hideAmmoSuggestionBar() {
   clearTimeout(ammoBarTimer);
 }
 
-function showAmmoSuggestionBar(ammoProduct) {
+function showAmmoSuggestionBar(ammoProduct, addedProductName) {
   if (!els.ammoSuggestionBar || !ammoProduct) return;
+  const kickerEl = els.ammoSuggestionBar.querySelector(".ammo-upsell-kicker");
+  if (kickerEl) {
+    kickerEl.textContent = addedProductName
+      ? `ADDED ${addedProductName.toUpperCase()} • NEED AMMO?`
+      : "NEED EXTRA AMMO?";
+  }
   els.ammoBarImg.src = ammoProduct.image;
   els.ammoBarImg.alt = ammoProduct.name;
   els.ammoBarTitle.textContent = `${ammoProduct.name} — ${formatINR(ammoProduct.price)}`;
@@ -401,11 +463,12 @@ function addToCart(productId, showFeedback = true) {
   renderCart();
 
   const { shouldSuggest, ammoProduct } = getAmmoUpsellState();
-  if (isGunProduct(product) && shouldSuggest) {
-    showAmmoSuggestionBar(ammoProduct);
+  const showedAmmoPrompt = isGunProduct(product) && shouldSuggest;
+  if (showedAmmoPrompt) {
+    showAmmoSuggestionBar(ammoProduct, product.name);
   }
 
-  if (showFeedback) {
+  if (showFeedback && !showedAmmoPrompt) {
     showToast(`Added "${product.name}" to cart`);
   }
 }
@@ -568,6 +631,8 @@ function buildWhatsAppOrderMessage() {
     ? `FREE (₹0) [${freeReason}]`
     : `${formatINR(deliveryFee)} (${regionConfig.label})`;
 
+  const upiUri = buildUpiPaymentUri(grandTotal);
+
   return [
     "*AURA WIN — ORDER & SHIPPING LABEL*",
     "================================",
@@ -579,6 +644,11 @@ function buildWhatsAppOrderMessage() {
     `Delivery    : ${deliveryValue}`,
     `Grand Total : ${formatINR(grandTotal)}`,
     `Region      : ${regionConfig.label}`,
+    "",
+    "*UPI PAYMENT*",
+    `UPI ID      : ${UPI_ID}`,
+    `Pay Amount  : ${formatINR(grandTotal)}`,
+    `UPI Link    : ${upiUri}`,
     "",
     "*SHIPPING LABEL*",
     `Name     : ${name}`,
@@ -596,11 +666,27 @@ function handleCheckoutSubmit(event) {
   event.preventDefault();
   if (!validateCheckoutForm()) return;
 
+  const { grandTotal } = calculateTotals();
   const message = buildWhatsAppOrderMessage();
   const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+  if (els.upiPaymentPanel) {
+    updateUpiPaymentUI(grandTotal);
+    if (els.upiPanelBadge) els.upiPanelBadge.textContent = "ORDER LABEL READY • SCAN & PAY";
+    if (els.upiPanelNote) {
+      els.upiPanelNote.textContent = `Your order label has been prepared for WhatsApp. Scan the QR or tap below to pay ${formatINR(grandTotal)} via UPI.`;
+    }
+    if (els.whatsappFallbackLink) {
+      els.whatsappFallbackLink.href = whatsappUrl;
+      els.whatsappFallbackLink.hidden = false;
+    }
+    els.upiPaymentPanel.hidden = false;
+    if (els.toggleUpiBtn) els.toggleUpiBtn.textContent = "Hide UPI QR Scanner";
+    els.upiPaymentPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 // =========================================================
@@ -634,14 +720,6 @@ function bindEvents() {
     btn.addEventListener("click", () => {
       setCategory("Combos");
       document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  // Hero quick-add button
-  document.querySelectorAll("[data-quick-add]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      addToCart(btn.dataset.quickAdd);
-      openCartDrawer();
     });
   });
 
@@ -699,6 +777,28 @@ function bindEvents() {
     els.ammoBarCloseBtn.addEventListener("click", hideAmmoSuggestionBar);
   }
 
+  if (els.toggleUpiBtn && els.upiPaymentPanel) {
+    els.toggleUpiBtn.addEventListener("click", () => {
+      const nextHidden = !els.upiPaymentPanel.hidden;
+      els.upiPaymentPanel.hidden = nextHidden;
+      els.toggleUpiBtn.textContent = nextHidden ? "Show UPI QR Scanner" : "Hide UPI QR Scanner";
+      if (!nextHidden) {
+        els.upiPaymentPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }
+
+  if (els.copyUpiBtn) {
+    els.copyUpiBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(UPI_ID);
+        showToast(`Copied UPI ID: ${UPI_ID}`);
+      } catch {
+        showToast(`UPI ID: ${UPI_ID}`);
+      }
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && els.cartDrawer.classList.contains("is-open")) {
       closeCartDrawer();
@@ -731,6 +831,8 @@ function bindEvents() {
 // =========================================================
 function applyCatalogData(catalogData) {
   WHATSAPP_NUMBER = catalogData.whatsappNumber;
+  UPI_ID = catalogData.upiId || UPI_ID;
+  UPI_NAME = catalogData.upiName || UPI_NAME;
   DELIVERY_RATES = catalogData.deliveryRates;
   PRODUCTS = catalogData.products;
 
@@ -738,22 +840,6 @@ function applyCatalogData(catalogData) {
   const outsideFeeEl = document.getElementById("regionOutsideFee");
   if (insideFeeEl) insideFeeEl.textContent = `+${formatINR(DELIVERY_RATES.inside_kerala.fee)}`;
   if (outsideFeeEl) outsideFeeEl.textContent = `+${formatINR(DELIVERY_RATES.outside_kerala.fee)}`;
-
-  const activeList = getActiveProducts();
-  const featuredCombo =
-    activeList.find((p) => p.category === "Combos") || activeList[0] || null;
-  const heroPriceEl = document.querySelector(".hero-card__price");
-  const heroLabelEl = document.querySelector(".hero-card__label");
-  const heroQuickAddBtn = document.querySelector(".hero-card [data-quick-add]");
-  if (featuredCombo && heroPriceEl && heroLabelEl) {
-    heroLabelEl.textContent = featuredCombo.name;
-    heroPriceEl.innerHTML = `${formatINR(featuredCombo.price)}${
-      featuredCombo.freeDelivery ? " <small>Free Delivery</small>" : ""
-    }`;
-    if (heroQuickAddBtn) {
-      heroQuickAddBtn.dataset.quickAdd = featuredCombo.id;
-    }
-  }
 
   updateCategoryCounts();
   renderProducts();

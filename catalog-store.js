@@ -13,6 +13,8 @@
 
   const DEFAULT_CATALOG = {
     whatsappNumber: "917012881961",
+    upiId: "AURAMART.10030029@csbpay",
+    upiName: "AURA MART",
     deliveryRates: {
       inside_kerala: { label: "Inside Kerala", fee: 50 },
       outside_kerala: { label: "Outside Kerala", fee: 70 },
@@ -195,6 +197,8 @@
       whatsappNumber:
         String(base.whatsappNumber || DEFAULT_CATALOG.whatsappNumber).replace(/\D/g, "") ||
         DEFAULT_CATALOG.whatsappNumber,
+      upiId: String(base.upiId || DEFAULT_CATALOG.upiId).trim() || DEFAULT_CATALOG.upiId,
+      upiName: String(base.upiName || DEFAULT_CATALOG.upiName).trim() || DEFAULT_CATALOG.upiName,
       deliveryRates: {
         inside_kerala: {
           label: String(rates.inside_kerala?.label || "Inside Kerala"),

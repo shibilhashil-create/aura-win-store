@@ -723,7 +723,11 @@
   }
 
   .settings-grid {
-    grid-template-columns: 1.4fr 1fr 1fr auto;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .settings-submit {
+    grid-column: 1 / -1;
   }
 
   .github-grid {

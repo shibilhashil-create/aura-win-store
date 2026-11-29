@@ -138,6 +138,14 @@
           <label for="settingOutsideFee">Outside Kerala Delivery (₹)</label>
           <input type="number" id="settingOutsideFee" min="0" step="1" required />
         </div>
+        <div class="form-field">
+          <label for="settingUpiId">UPI ID (for Scan &amp; Pay)</label>
+          <input type="text" id="settingUpiId" placeholder="e.g. AURAMART.10030029@csbpay" required />
+        </div>
+        <div class="form-field">
+          <label for="settingUpiName">UPI Merchant Name</label>
+          <input type="text" id="settingUpiName" placeholder="e.g. AURA MART" required />
+        </div>
         <div class="settings-submit">
           <button type="submit" class="btn btn--primary">Save Store Settings</button>
         </div>
@@ -201,7 +209,7 @@
           type="search"
           id="adminSearchInput"
           class="admin-search"
-          placeholder="Search products by name, ID, or description…"
+          placeholder="Search products…"
           aria-label="Search products"
         />
         <div class="filter-bar admin-filters" role="tablist" aria-label="Filter catalog">
@@ -318,7 +326,7 @@
         <div class="modal-toggles">
           <label class="checkbox-pill">
             <input type="checkbox" id="fieldFreeDelivery" />
-            <span>Free Delivery Item (₹0 shipping when in cart)</span>
+            <span>Free Delivery in Kerala (₹0 Inside Kerala when in cart)</span>
           </label>
           <label class="checkbox-pill">
             <input type="checkbox" id="fieldActive" checked />

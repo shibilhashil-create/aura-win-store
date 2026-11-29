@@ -22,7 +22,7 @@
     <div class="container promo-bar__inner">
       <span class="promo-pill">HOT OFFER</span>
       <p>
-        <strong>FREE Delivery</strong> on Combo Offers • Express Kerala (₹50) &amp; Pan-India (₹70) Shipping
+        <strong>FREE Kerala Delivery</strong> on all Combo Offers • Inside Kerala ₹50 • Outside Kerala ₹70
       </p>
     </div>
   </div>
@@ -113,32 +113,12 @@
             <div class="stat-divider" aria-hidden="true"></div>
             <div class="stat-item">
               <strong>FREE</strong>
-              <span>Delivery on Combos</span>
+              <span>Kerala Delivery on Combos</span>
             </div>
             <div class="stat-divider" aria-hidden="true"></div>
             <div class="stat-item">
               <strong>1-Tap</strong>
               <span>WhatsApp Checkout</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero__visual">
-          <div class="hero-card">
-            <div class="hero-card__badge">BESTSELLER COMBO</div>
-            <img
-              src="assets/hero-blaster.jpg"
-              alt="Aura Win sporty gel blaster gun with glowing water gel beads"
-              class="hero-card__img"
-            />
-            <div class="hero-card__footer">
-              <div>
-                <span class="hero-card__label">Starter Action Combo</span>
-                <strong class="hero-card__price">₹799 <small>Free Delivery</small></strong>
-              </div>
-              <button type="button" class="btn btn--primary btn--sm" data-quick-add="starter-combo">
-                + Quick Add
-              </button>
             </div>
           </div>
         </div>
@@ -166,7 +146,7 @@
           <div class="trust-card__icon trust-card__icon--blue" aria-hidden="true">🚚</div>
           <div>
             <h3>Fast Kerala &amp; India Delivery</h3>
-            <p>Flat ₹50 inside Kerala &amp; ₹70 outside Kerala—₹0 shipping on Free Delivery combos.</p>
+            <p>Flat ₹50 inside Kerala &amp; ₹70 outside Kerala—₹0 inside Kerala on all Combo Offers.</p>
           </div>
         </article>
         <article class="trust-card">
@@ -218,9 +198,9 @@
       <div class="container combo-banner__box">
         <div class="combo-banner__text">
           <span class="promo-pill promo-pill--blue">SMART VALUE</span>
-          <h2>Unlock Free Delivery Instantly</h2>
+          <h2>Unlock Free Kerala Delivery on Combos</h2>
           <p>
-            Grab the <strong>MP5 Combo Offer (₹999, Save ₹200)</strong> or the <strong>M416 + Intelligence Book Combo (₹1,299, Save ₹700)</strong> for instant <strong>FREE Delivery</strong>!
+            Grab the <strong>MP5 Combo Offer (₹999, Save ₹200)</strong> or the <strong>M416 + Intelligence Book Combo (₹1,299, Save ₹700)</strong> for instant <strong>FREE Delivery inside Kerala</strong>!
           </p>
         </div>
         <button type="button" class="btn btn--primary btn--lg" id="bannerComboBtn">
@@ -254,7 +234,7 @@
           <details class="faq-item">
             <summary>How do I get Free Delivery?</summary>
             <p>
-              Delivery is automatically <strong>₹0 (Free)</strong> whenever your cart includes a <strong>Free Delivery Combo</strong> (such as our MP5 Combo Offer or M416 + Intelligence Book Combo)! For other items, flat shipping is ₹50 inside Kerala and ₹70 outside Kerala.
+              Delivery is automatically <strong>₹0 (Free) inside Kerala</strong> whenever your cart includes any <strong>Combo Offer</strong>! Outside Kerala shipping is flat ₹70, and non-combo orders inside Kerala are ₹50.
             </p>
           </details>
           <details class="faq-item">
@@ -276,7 +256,7 @@
         <p class="footer-note">Gel Blasters, Combos &amp; Novelty Toys for Kids, Teens &amp; Adults.</p>
       </div>
       <div class="footer-meta">
-        <span>Delivery: Inside Kerala (+₹50) • Outside Kerala (+₹70) • Free on Combos</span>
+        <span>Delivery: Inside Kerala (+₹50, Free on Combos) • Outside Kerala (+₹70)</span>
         <span>
           &copy; <span id="yearSpan"></span> Aura Win. All rights reserved. •
           <a href="admin.html" class="footer-admin-link">Catalog Admin</a>
@@ -343,7 +323,7 @@
 
     <!-- Free Delivery Banner -->
     <div class="delivery-banner" id="deliveryBanner">
-      <p id="deliveryBannerText">Add a Free Delivery Combo to get FREE ₹0 Delivery!</p>
+      <p id="deliveryBannerText">Combos include FREE ₹0 Delivery inside Kerala!</p>
       <div class="progress-track">
         <div class="progress-fill" id="deliveryProgressFill"></div>
       </div>
@@ -509,7 +489,47 @@
             </svg>
             Confirm Your Order
           </button>
+
+          <button type="button" class="btn btn--outline btn--sm upi-toggle-btn" id="toggleUpiBtn">
+            Show UPI QR Scanner
+          </button>
         </form>
+
+        <!-- UPI Scan & Pay Panel (auto-opens on Confirm Your Order or via toggle) -->
+        <div class="upi-payment-card" id="upiPaymentPanel" hidden>
+          <div class="upi-payment-card__head">
+            <span class="promo-pill promo-pill--blue" id="upiPanelBadge">SCAN &amp; PAY VIA UPI</span>
+            <strong class="upi-amount-pill" id="upiPayAmount">Pay ₹0</strong>
+          </div>
+          <p class="upi-payment-card__note" id="upiPanelNote">
+            Scan the QR or pay directly via any UPI app with the exact order amount.
+          </p>
+          <div class="upi-qr-frame">
+            <img src="assets/upi-qr.jpg" alt="Aura Mart UPI QR Scanner" class="upi-qr-img" />
+          </div>
+          <div class="upi-id-row">
+            <div>
+              <span class="upi-id-label">UPI ID (<span id="upiMerchantName">AURA MART</span>)</span>
+              <strong id="upiIdText">AURAMART.10030029@csbpay</strong>
+            </div>
+            <button type="button" class="mini-btn upi-copy-btn" id="copyUpiBtn">Copy ID</button>
+          </div>
+          <div class="upi-actions">
+            <a href="#" class="btn btn--primary" id="upiDeepLinkBtn">
+              Pay ₹0 via UPI App
+            </a>
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--outline"
+              id="whatsappFallbackLink"
+              hidden
+            >
+              Open Order on WhatsApp →
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </aside>
