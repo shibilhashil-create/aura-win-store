@@ -1,0 +1,681 @@
+/* =========================================================
+   Aura Win Storefront Configuration & Logic
+   ========================================================= */
+
+// Replace with your business WhatsApp number (include country code, no '+' or spaces)
+// Also editable live via admin.html (stored in catalog.json / localStorage)
+let WHATSAPP_NUMBER = window.AuraCatalog.DEFAULT_CATALOG.whatsappNumber;
+
+// Delivery settings (editable via admin.html or catalog.json)
+let DELIVERY_RATES = window.AuraCatalog.DEFAULT_CATALOG.deliveryRates;
+
+// Product Catalog (loaded dynamically from catalog.json / localStorage, with built-in defaults)
+let PRODUCTS = window.AuraCatalog.DEFAULT_CATALOG.products;
+
+// =========================================================
+// Application State
+// =========================================================
+const state = {
+  activeCategory: "All",
+  cart: loadCart(),
+  deliveryRegion: "inside_kerala",
+};
+
+function loadCart() {
+  try {
+    const raw = localStorage.getItem("aura_win_cart_v1");
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem("aura_win_cart_v1", JSON.stringify(state.cart));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+// =========================================================
+// DOM References
+// =========================================================
+const els = {
+  productGrid: document.getElementById("productGrid"),
+  filterChips: document.querySelectorAll(".filter-chip"),
+  headerCartBtn: document.getElementById("headerCartBtn"),
+  headerCartCount: document.getElementById("headerCartCount"),
+  floatingCartBtn: document.getElementById("floatingCartBtn"),
+  floatingCartLabel: document.getElementById("floatingCartLabel"),
+  floatingCartTotal: document.getElementById("floatingCartTotal"),
+  cartBackdrop: document.getElementById("cartBackdrop"),
+  cartDrawer: document.getElementById("cartDrawer"),
+  closeCartBtn: document.getElementById("closeCartBtn"),
+  browseFromCartBtn: document.getElementById("browseFromCartBtn"),
+  cartSubtitle: document.getElementById("cartSubtitle"),
+  deliveryBanner: document.getElementById("deliveryBanner"),
+  deliveryBannerText: document.getElementById("deliveryBannerText"),
+  deliveryProgressFill: document.getElementById("deliveryProgressFill"),
+  cartEmptyState: document.getElementById("cartEmptyState"),
+  cartItemsList: document.getElementById("cartItemsList"),
+  cartCheckoutSection: document.getElementById("cartCheckoutSection"),
+  cartSubtotal: document.getElementById("cartSubtotal"),
+  cartDeliveryFee: document.getElementById("cartDeliveryFee"),
+  freeDeliveryReason: document.getElementById("freeDeliveryReason"),
+  cartGrandTotal: document.getElementById("cartGrandTotal"),
+  regionRadios: document.querySelectorAll('input[name="deliveryRegion"]'),
+  checkoutForm: document.getElementById("checkoutForm"),
+  customerName: document.getElementById("customerName"),
+  customerPhone: document.getElementById("customerPhone"),
+  customerPlace: document.getElementById("customerPlace"),
+  customerPincode: document.getElementById("customerPincode"),
+  customerAddress: document.getElementById("customerAddress"),
+  customerLandmark: document.getElementById("customerLandmark"),
+  errorName: document.getElementById("errorName"),
+  errorPhone: document.getElementById("errorPhone"),
+  errorPlace: document.getElementById("errorPlace"),
+  errorPincode: document.getElementById("errorPincode"),
+  errorAddress: document.getElementById("errorAddress"),
+  errorLandmark: document.getElementById("errorLandmark"),
+  checkoutFormAlert: document.getElementById("checkoutFormAlert"),
+  toast: document.getElementById("toast"),
+  heroComboBtn: document.getElementById("heroComboBtn"),
+  bannerComboBtn: document.getElementById("bannerComboBtn"),
+  yearSpan: document.getElementById("yearSpan"),
+};
+
+// =========================================================
+// Formatting & Calculations
+// =========================================================
+function formatINR(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+function getCartEntries() {
+  return Object.entries(state.cart)
+    .map(([id, qty]) => {
+      const product = PRODUCTS.find((p) => p.id === id);
+      if (!product || product.active === false || qty <= 0) return null;
+      return { product, qty, lineTotal: product.price * qty };
+    })
+    .filter(Boolean);
+}
+
+function calculateTotals() {
+  const entries = getCartEntries();
+  const itemCount = entries.reduce((sum, entry) => sum + entry.qty, 0);
+  const subtotal = entries.reduce((sum, entry) => sum + entry.lineTotal, 0);
+
+  const hasFreeDeliveryCombo = entries.some((entry) => entry.product.freeDelivery);
+  const isFreeDelivery = entries.length > 0 && hasFreeDeliveryCombo;
+
+  const regionConfig = DELIVERY_RATES[state.deliveryRegion] || DELIVERY_RATES.inside_kerala;
+  const deliveryFee = entries.length === 0 ? 0 : isFreeDelivery ? 0 : regionConfig.fee;
+  const grandTotal = subtotal + deliveryFee;
+
+  const freeReason = isFreeDelivery ? "Free Delivery combo applied" : "";
+
+  return {
+    entries,
+    itemCount,
+    subtotal,
+    deliveryFee,
+    grandTotal,
+    isFreeDelivery,
+    freeReason,
+    regionConfig,
+  };
+}
+
+// =========================================================
+// Rendering: Product Grid & Filters
+// =========================================================
+function getActiveProducts() {
+  return PRODUCTS.filter((p) => p.active !== false);
+}
+
+function updateCategoryCounts() {
+  const activeProducts = getActiveProducts();
+  const counts = {
+    All: activeProducts.length,
+    "Gel Blasters": activeProducts.filter((p) => p.category === "Gel Blasters").length,
+    Combos: activeProducts.filter((p) => p.category === "Combos").length,
+    "Accessories & Toys": activeProducts.filter((p) => p.category === "Accessories & Toys").length,
+  };
+
+  Object.entries(counts).forEach(([cat, count]) => {
+    const el = document.querySelector(`[data-count-for="${cat}"]`);
+    if (el) el.textContent = String(count);
+  });
+}
+
+function setCategory(category) {
+  state.activeCategory = category;
+  els.filterChips.forEach((chip) => {
+    const isMatch = chip.dataset.category === category;
+    chip.classList.toggle("is-active", isMatch);
+    chip.setAttribute("aria-selected", String(isMatch));
+  });
+  renderProducts();
+}
+
+function renderProducts() {
+  const activeProducts = getActiveProducts();
+  const visibleProducts =
+    state.activeCategory === "All"
+      ? activeProducts
+      : activeProducts.filter((p) => p.category === state.activeCategory);
+
+  els.productGrid.innerHTML = visibleProducts
+    .map((product) => {
+      const qtyInCart = state.cart[product.id] || 0;
+      const badgeClass =
+        product.badgeStyle === "free"
+          ? "product-badge product-badge--free"
+          : product.badgeStyle === "hot"
+          ? "product-badge product-badge--hot"
+          : "product-badge";
+
+      const actionMarkup =
+        qtyInCart > 0
+          ? `
+            <div class="card-qty-stepper" aria-label="Quantity in cart for ${escapeHtml(product.name)}">
+              <button type="button" data-action="decrease" data-id="${product.id}" aria-label="Decrease quantity">−</button>
+              <span>${qtyInCart}</span>
+              <button type="button" data-action="increase" data-id="${product.id}" aria-label="Increase quantity">+</button>
+            </div>
+          `
+          : `
+            <button type="button" class="card-add-btn" data-action="add" data-id="${product.id}">
+              Add to Cart
+            </button>
+          `;
+
+      return `
+        <article class="product-card" data-product-id="${product.id}">
+          <div class="product-card__media">
+            <img
+              src="${product.image}"
+              alt="${escapeHtml(product.name)}"
+              class="product-card__img${product.imageFit === "contain" ? " product-card__img--contain" : ""}"
+              loading="lazy"
+            />
+            ${product.badge ? `<span class="${badgeClass}">${escapeHtml(product.badge)}</span>` : ""}
+          </div>
+          <div class="product-card__body">
+            <span class="product-card__cat">${escapeHtml(product.category)}</span>
+            <h3 class="product-card__title">${escapeHtml(product.name)}</h3>
+            <p class="product-card__desc">${escapeHtml(product.description)}</p>
+            <div class="product-card__footer">
+              <div class="price-group">
+                <span class="price-current">${formatINR(product.price)}</span>
+                ${
+                  product.originalPrice
+                    ? `<span class="price-original">${formatINR(product.originalPrice)}</span>`
+                    : ""
+                }
+              </div>
+              ${actionMarkup}
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+// =========================================================
+// Rendering: Cart Drawer & Floating Bar
+// =========================================================
+function renderCart() {
+  const {
+    entries,
+    itemCount,
+    subtotal,
+    deliveryFee,
+    grandTotal,
+    isFreeDelivery,
+    freeReason,
+  } = calculateTotals();
+
+  // Header & floating badges
+  els.headerCartCount.textContent = String(itemCount);
+  els.floatingCartLabel.textContent = `${itemCount} ${itemCount === 1 ? "Item" : "Items"}`;
+  els.floatingCartTotal.textContent = formatINR(itemCount > 0 ? grandTotal : 0);
+  els.cartSubtitle.textContent = `${itemCount} ${itemCount === 1 ? "item" : "items"} selected`;
+
+  // Free delivery banner
+  if (entries.length === 0) {
+    els.deliveryBanner.classList.remove("is-free");
+    els.deliveryBannerText.textContent =
+      "Add a Free Delivery Combo to get FREE ₹0 Delivery!";
+    els.deliveryProgressFill.style.width = "0%";
+  } else if (isFreeDelivery) {
+    els.deliveryBanner.classList.add("is-free");
+    els.deliveryBannerText.textContent = `🎉 You unlocked FREE Delivery (${freeReason})!`;
+    els.deliveryProgressFill.style.width = "100%";
+  } else {
+    els.deliveryBanner.classList.remove("is-free");
+    els.deliveryBannerText.textContent =
+      "Tip: Add a Free Delivery Combo for FREE ₹0 Delivery!";
+    els.deliveryProgressFill.style.width = "0%";
+  }
+
+  // Empty vs filled states
+  const isEmpty = entries.length === 0;
+  els.cartEmptyState.hidden = !isEmpty;
+  els.cartItemsList.hidden = isEmpty;
+  els.cartCheckoutSection.hidden = isEmpty;
+
+  if (!isEmpty) {
+    els.cartItemsList.innerHTML = entries
+      .map(
+        ({ product, qty, lineTotal }) => `
+        <li class="cart-item">
+          <img src="${product.image}" alt="${escapeHtml(product.name)}" class="cart-item__img" />
+          <div class="cart-item__info">
+            <div class="cart-item__top">
+              <h4 class="cart-item__title">${escapeHtml(product.name)}</h4>
+              <button
+                type="button"
+                class="cart-item__remove"
+                data-action="remove"
+                data-id="${product.id}"
+                aria-label="Remove ${escapeHtml(product.name)}"
+              >
+                Remove
+              </button>
+            </div>
+            <div class="cart-item__meta">
+              <div class="cart-item__price">
+                ${formatINR(product.price)} × ${qty} = <strong>${formatINR(lineTotal)}</strong>
+              </div>
+              <div class="qty-control">
+                <button type="button" data-action="decrease" data-id="${product.id}" aria-label="Decrease quantity">−</button>
+                <span>${qty}</span>
+                <button type="button" data-action="increase" data-id="${product.id}" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </div>
+        </li>
+      `
+      )
+      .join("");
+  }
+
+  els.cartSubtotal.textContent = formatINR(subtotal);
+  els.cartDeliveryFee.textContent = isFreeDelivery ? "FREE (₹0)" : formatINR(deliveryFee);
+  els.cartDeliveryFee.style.color = isFreeDelivery ? "var(--accent-emerald)" : "";
+  els.freeDeliveryReason.textContent = freeReason;
+  els.cartGrandTotal.textContent = formatINR(grandTotal);
+}
+
+// =========================================================
+// Cart Mutations
+// =========================================================
+function addToCart(productId, showFeedback = true) {
+  const product = PRODUCTS.find((p) => p.id === productId);
+  if (!product) return;
+  state.cart[productId] = (state.cart[productId] || 0) + 1;
+  saveCart();
+  renderProducts();
+  renderCart();
+  if (showFeedback) {
+    showToast(`Added "${product.name}" to cart`);
+  }
+}
+
+function updateQuantity(productId, delta) {
+  const current = state.cart[productId] || 0;
+  const next = current + delta;
+  if (next <= 0) {
+    delete state.cart[productId];
+  } else {
+    state.cart[productId] = next;
+  }
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+function removeFromCart(productId) {
+  delete state.cart[productId];
+  saveCart();
+  renderProducts();
+  renderCart();
+}
+
+// =========================================================
+// Drawer & Toast Controls
+// =========================================================
+function openCartDrawer() {
+  els.cartBackdrop.classList.add("is-open");
+  els.cartDrawer.classList.add("is-open");
+  els.cartDrawer.setAttribute("aria-hidden", "false");
+  els.cartBackdrop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeCartDrawer() {
+  els.cartBackdrop.classList.remove("is-open");
+  els.cartDrawer.classList.remove("is-open");
+  els.cartDrawer.setAttribute("aria-hidden", "true");
+  els.cartBackdrop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+let toastTimer = null;
+function showToast(message) {
+  els.toast.textContent = message;
+  els.toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    els.toast.classList.remove("is-visible");
+  }, 2200);
+}
+
+// =========================================================
+// WhatsApp Checkout Validation & Formatting
+// =========================================================
+function clearFormErrors() {
+  els.checkoutFormAlert.textContent = "";
+  [
+    [els.customerName, els.errorName],
+    [els.customerPhone, els.errorPhone],
+    [els.customerPlace, els.errorPlace],
+    [els.customerPincode, els.errorPincode],
+    [els.customerAddress, els.errorAddress],
+    [els.customerLandmark, els.errorLandmark],
+  ].forEach(([input, errorEl]) => {
+    input.classList.remove("is-invalid");
+    errorEl.textContent = "";
+  });
+}
+
+function validateCheckoutForm() {
+  clearFormErrors();
+  const { entries } = calculateTotals();
+
+  if (entries.length === 0) {
+    els.checkoutFormAlert.textContent = "Please add at least one item to your cart before ordering.";
+    return false;
+  }
+
+  let firstInvalid = null;
+
+  const name = els.customerName.value.trim();
+  if (name.length < 2) {
+    els.customerName.classList.add("is-invalid");
+    els.errorName.textContent = "Please enter your full name.";
+    firstInvalid = firstInvalid || els.customerName;
+  }
+
+  const rawPhone = els.customerPhone.value.trim();
+  const digitsOnly = rawPhone.replace(/\D/g, "");
+  if (digitsOnly.length < 10) {
+    els.customerPhone.classList.add("is-invalid");
+    els.errorPhone.textContent = "Please enter a valid 10-digit phone number.";
+    firstInvalid = firstInvalid || els.customerPhone;
+  }
+
+  const place = els.customerPlace.value.trim();
+  if (place.length < 2) {
+    els.customerPlace.classList.add("is-invalid");
+    els.errorPlace.textContent = "Please enter your place / city.";
+    firstInvalid = firstInvalid || els.customerPlace;
+  }
+
+  const pincode = els.customerPincode.value.trim().replace(/\D/g, "");
+  if (!/^\d{6}$/.test(pincode)) {
+    els.customerPincode.classList.add("is-invalid");
+    els.errorPincode.textContent = "Enter a valid 6-digit pincode.";
+    firstInvalid = firstInvalid || els.customerPincode;
+  }
+
+  const address = els.customerAddress.value.trim();
+  if (address.length < 5) {
+    els.customerAddress.classList.add("is-invalid");
+    els.errorAddress.textContent = "Please enter your house/street address.";
+    firstInvalid = firstInvalid || els.customerAddress;
+  }
+
+  const landmark = els.customerLandmark.value.trim();
+  if (landmark.length < 3) {
+    els.customerLandmark.classList.add("is-invalid");
+    els.errorLandmark.textContent = "Please enter a nearby landmark.";
+    firstInvalid = firstInvalid || els.customerLandmark;
+  }
+
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return false;
+  }
+
+  return true;
+}
+
+function buildWhatsAppOrderMessage() {
+  const {
+    entries,
+    subtotal,
+    deliveryFee,
+    grandTotal,
+    isFreeDelivery,
+    freeReason,
+    regionConfig,
+  } = calculateTotals();
+
+  const name = els.customerName.value.trim();
+  const phone = els.customerPhone.value.trim();
+  const place = els.customerPlace.value.trim();
+  const pincode = els.customerPincode.value.trim().replace(/\D/g, "");
+  const address = els.customerAddress.value.trim();
+  const landmark = els.customerLandmark.value.trim();
+
+  const itemLines = entries
+    .map(
+      ({ product, qty, lineTotal }, idx) =>
+        `${idx + 1}. ${product.name} × ${qty} : ${formatINR(lineTotal)}`
+    )
+    .join("\n");
+
+  const deliveryValue = isFreeDelivery
+    ? `FREE (₹0) [${freeReason}]`
+    : `${formatINR(deliveryFee)} (${regionConfig.label})`;
+
+  return [
+    "*AURA WIN — ORDER & SHIPPING LABEL*",
+    "================================",
+    "*ORDER ITEMS*",
+    itemLines,
+    "",
+    "*BILLING*",
+    `Subtotal    : ${formatINR(subtotal)}`,
+    `Delivery    : ${deliveryValue}`,
+    `Grand Total : ${formatINR(grandTotal)}`,
+    `Region      : ${regionConfig.label}`,
+    "",
+    "*SHIPPING LABEL*",
+    `Name     : ${name}`,
+    `Phone    : ${phone}`,
+    `Place    : ${place}`,
+    `Address  : ${address}`,
+    `Landmark : ${landmark}`,
+    `Pincode  : ${pincode}`,
+    "================================",
+    "Please confirm my order!",
+  ].join("\n");
+}
+
+function handleCheckoutSubmit(event) {
+  event.preventDefault();
+  if (!validateCheckoutForm()) return;
+
+  const message = buildWhatsAppOrderMessage();
+  const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
+  const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+}
+
+// =========================================================
+// Helpers & Event Binding
+// =========================================================
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function bindEvents() {
+  // Category filter chips
+  els.filterChips.forEach((chip) => {
+    chip.addEventListener("click", () => setCategory(chip.dataset.category));
+  });
+
+  // Header nav combo link
+  document.querySelectorAll("[data-filter-link]").forEach((link) => {
+    link.addEventListener("click", () => {
+      setCategory(link.dataset.filterLink);
+    });
+  });
+
+  // Hero / Banner combo buttons
+  [els.heroComboBtn, els.bannerComboBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      setCategory("Combos");
+      document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  // Hero quick-add button
+  document.querySelectorAll("[data-quick-add]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      addToCart(btn.dataset.quickAdd);
+      openCartDrawer();
+    });
+  });
+
+  // Product grid action delegation
+  els.productGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === "add") addToCart(id);
+    if (action === "increase") updateQuantity(id, 1);
+    if (action === "decrease") updateQuantity(id, -1);
+  });
+
+  // Cart items action delegation
+  els.cartItemsList.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const { action, id } = btn.dataset;
+    if (action === "increase") updateQuantity(id, 1);
+    if (action === "decrease") updateQuantity(id, -1);
+    if (action === "remove") removeFromCart(id);
+  });
+
+  // Delivery region radio change
+  els.regionRadios.forEach((radio) => {
+    radio.addEventListener("change", (e) => {
+      state.deliveryRegion = e.target.value;
+      renderCart();
+    });
+  });
+
+  // Drawer open/close
+  els.headerCartBtn.addEventListener("click", openCartDrawer);
+  els.floatingCartBtn.addEventListener("click", openCartDrawer);
+  els.closeCartBtn.addEventListener("click", closeCartDrawer);
+  els.cartBackdrop.addEventListener("click", closeCartDrawer);
+  els.browseFromCartBtn.addEventListener("click", () => {
+    closeCartDrawer();
+    document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.cartDrawer.classList.contains("is-open")) {
+      closeCartDrawer();
+    }
+  });
+
+  // Checkout submit
+  els.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
+
+  // Live error clearing while typing
+  [
+    els.customerName,
+    els.customerPhone,
+    els.customerPlace,
+    els.customerPincode,
+    els.customerAddress,
+    els.customerLandmark,
+  ].forEach((input) => {
+    input.addEventListener("input", () => {
+      if (input.classList.contains("is-invalid")) {
+        input.classList.remove("is-invalid");
+      }
+      els.checkoutFormAlert.textContent = "";
+    });
+  });
+}
+
+// =========================================================
+// Initialize
+// =========================================================
+function applyCatalogData(catalogData) {
+  WHATSAPP_NUMBER = catalogData.whatsappNumber;
+  DELIVERY_RATES = catalogData.deliveryRates;
+  PRODUCTS = catalogData.products;
+
+  const insideFeeEl = document.getElementById("regionInsideFee");
+  const outsideFeeEl = document.getElementById("regionOutsideFee");
+  if (insideFeeEl) insideFeeEl.textContent = `+${formatINR(DELIVERY_RATES.inside_kerala.fee)}`;
+  if (outsideFeeEl) outsideFeeEl.textContent = `+${formatINR(DELIVERY_RATES.outside_kerala.fee)}`;
+
+  const activeList = getActiveProducts();
+  const featuredCombo =
+    activeList.find((p) => p.category === "Combos") || activeList[0] || null;
+  const heroPriceEl = document.querySelector(".hero-card__price");
+  const heroLabelEl = document.querySelector(".hero-card__label");
+  const heroQuickAddBtn = document.querySelector(".hero-card [data-quick-add]");
+  if (featuredCombo && heroPriceEl && heroLabelEl) {
+    heroLabelEl.textContent = featuredCombo.name;
+    heroPriceEl.innerHTML = `${formatINR(featuredCombo.price)}${
+      featuredCombo.freeDelivery ? " <small>Free Delivery</small>" : ""
+    }`;
+    if (heroQuickAddBtn) {
+      heroQuickAddBtn.dataset.quickAdd = featuredCombo.id;
+    }
+  }
+
+  updateCategoryCounts();
+  renderProducts();
+  renderCart();
+}
+
+async function init() {
+  if (els.yearSpan) {
+    els.yearSpan.textContent = String(new Date().getFullYear());
+  }
+  const { data } = await window.AuraCatalog.loadCatalog();
+  applyCatalogData(data);
+  bindEvents();
+
+  window.addEventListener("storage", async (e) => {
+    if (e.key === "aura_win_catalog_v1") {
+      const updated = await window.AuraCatalog.loadCatalog();
+      applyCatalogData(updated.data);
+    }
+  });
+}
+
+init();

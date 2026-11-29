@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Win — Gel Blasters &amp; Fun Action Toys</title>
+  <meta
+    name="description"
+    content="Shop Aura Win gel blaster guns, combos, and fun novelty toys for kids, teens, and adults. Safe eco gel ammo, fast Kerala & Pan-India delivery, direct WhatsApp ordering."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Promo Strip -->
+  <div class="promo-bar">
+    <div class="container promo-bar__inner">
+      <span class="promo-pill">HOT OFFER</span>
+      <p>
+        <strong>FREE Delivery</strong> on Combo Offers • Express Kerala (₹50) &amp; Pan-India (₹70) Shipping
+      </p>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Aura Win Home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#awGrad)" />
+            <path d="M18 7L27 27H22.2L18 17.2L13.8 27H9L18 7Z" fill="#0B1120" />
+            <circle cx="18" cy="23.5" r="2.2" fill="#00D2FF" />
+            <defs>
+              <linearGradient id="awGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF5A1F" />
+                <stop offset="1" stop-color="#FF8A00" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">AURA<span>WIN</span></span>
+          <span class="brand__tag">BLASTER &amp; TOY LAB</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#catalog">Shop All</a>
+        <a href="#catalog" data-filter-link="Combos">Combos</a>
+        <a href="#features">Why Aura Win</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <button
+        type="button"
+        class="header-cart-btn"
+        id="headerCartBtn"
+        aria-label="Open shopping cart"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+        <span>Cart</span>
+        <span class="cart-badge" id="headerCartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero__glow hero__glow--orange" aria-hidden="true"></div>
+      <div class="hero__glow hero__glow--blue" aria-hidden="true"></div>
+
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <div class="hero__eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            SAFE OUTDOOR &amp; INDOOR ACTION • AGES 6 TO ADULTS
+          </div>
+          <h1 class="hero__title">
+            Gear Up. <span class="text-gradient">Splash.</span> Dominate Every Backyard Battle.
+          </h1>
+          <p class="hero__subtitle">
+            High-speed electric gel blasters, value-packed action combos, and quirky crowd-favorite toys. Soft, non-toxic water gel beads burst cleanly on impact—pure fun with zero mess.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#catalog" class="btn btn--primary btn--lg">
+              Shop Blasters &amp; Toys
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn--outline btn--lg" id="heroComboBtn">
+              Explore Combos (Free Delivery)
+            </button>
+          </div>
+
+          <div class="hero__stats" aria-label="Store highlights">
+            <div class="stat-item">
+              <strong>₹49</strong>
+              <span>Toys Starting At</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <strong>FREE</strong>
+              <span>Delivery on Combos</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <strong>1-Tap</strong>
+              <span>WhatsApp Checkout</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__visual">
+          <div class="hero-card">
+            <div class="hero-card__badge">BESTSELLER COMBO</div>
+            <img
+              src="assets/hero-blaster.jpg"
+              alt="Aura Win sporty gel blaster gun with glowing water gel beads"
+              class="hero-card__img"
+            />
+            <div class="hero-card__footer">
+              <div>
+                <span class="hero-card__label">Starter Action Combo</span>
+                <strong class="hero-card__price">₹799 <small>Free Delivery</small></strong>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" data-quick-add="starter-combo">
+                + Quick Add
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Value Strip -->
+    <section class="trust-strip" id="features" aria-label="Why shop Aura Win">
+      <div class="container trust-grid">
+        <article class="trust-card">
+          <div class="trust-card__icon trust-card__icon--blue" aria-hidden="true">💧</div>
+          <div>
+            <h3>Eco-Safe Gel Ammo</h3>
+            <p>95% water beads shatter softly &amp; evaporate cleanly—no stains, no bruises.</p>
+          </div>
+        </article>
+        <article class="trust-card">
+          <div class="trust-card__icon trust-card__icon--orange" aria-hidden="true">⚡</div>
+          <div>
+            <h3>Tested Before Dispatch</h3>
+            <p>Every blaster &amp; toy is quality-checked so it works straight out of the box.</p>
+          </div>
+        </article>
+        <article class="trust-card">
+          <div class="trust-card__icon trust-card__icon--blue" aria-hidden="true">🚚</div>
+          <div>
+            <h3>Fast Kerala &amp; India Delivery</h3>
+            <p>Flat ₹50 inside Kerala &amp; ₹70 outside Kerala—₹0 shipping on Free Delivery combos.</p>
+          </div>
+        </article>
+        <article class="trust-card">
+          <div class="trust-card__icon trust-card__icon--orange" aria-hidden="true">💬</div>
+          <div>
+            <h3>Direct WhatsApp Ordering</h3>
+            <p>No confusing card forms. Confirm your order directly with our team.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="catalog-section" id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">AURA WIN ARSENAL</span>
+            <h2>Shop Gel Blasters, Combos &amp; Fun Toys</h2>
+          </div>
+          <p class="section-sub">
+            Add your favorites to the cart, choose your delivery region, and check out in seconds on WhatsApp.
+          </p>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="filter-bar" role="tablist" aria-label="Product Categories">
+          <button type="button" class="filter-chip is-active" data-category="All" role="tab" aria-selected="true">
+            All Products <span class="chip-count" data-count-for="All">9</span>
+          </button>
+          <button type="button" class="filter-chip" data-category="Gel Blasters" role="tab" aria-selected="false">
+            Gel Blasters <span class="chip-count" data-count-for="Gel Blasters">3</span>
+          </button>
+          <button type="button" class="filter-chip" data-category="Combos" role="tab" aria-selected="false">
+            Combos <span class="chip-count" data-count-for="Combos">2</span>
+          </button>
+          <button type="button" class="filter-chip" data-category="Accessories & Toys" role="tab" aria-selected="false">
+            Accessories &amp; Toys <span class="chip-count" data-count-for="Accessories & Toys">4</span>
+          </button>
+        </div>
+
+        <!-- Product Grid (populated by app.js) -->
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Combo Spotlight Banner -->
+    <section class="combo-banner">
+      <div class="container combo-banner__box">
+        <div class="combo-banner__text">
+          <span class="promo-pill promo-pill--blue">SMART VALUE</span>
+          <h2>Unlock Free Delivery Instantly</h2>
+          <p>
+            Grab the <strong>MP5 Combo Offer (₹999, Save ₹200)</strong> or the <strong>M416 + Intelligence Book Combo (₹1,299, Save ₹700)</strong> for instant <strong>FREE Delivery</strong>!
+          </p>
+        </div>
+        <button type="button" class="btn btn--primary btn--lg" id="bannerComboBtn">
+          View Combo Deals
+        </button>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">QUICK ANSWERS</span>
+            <h2>Frequently Asked Questions</h2>
+          </div>
+        </div>
+        <div class="faq-grid">
+          <details class="faq-item" open>
+            <summary>Are Aura Win gel blasters safe for kids and teens?</summary>
+            <p>
+              Yes! Gel blasters fire soft, hydrated water-based polymer beads that burst on contact and evaporate without staining clothes or walls. Recommended for ages 6+ with adult supervision for younger kids.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>How does WhatsApp ordering work?</summary>
+            <p>
+              Add items to your cart, pick Inside Kerala or Outside Kerala delivery, fill in your shipping address, and tap <strong>Confirm Your Order</strong>. Your complete itemized order label opens directly in WhatsApp so we can confirm and dispatch quickly.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I get Free Delivery?</summary>
+            <p>
+              Delivery is automatically <strong>₹0 (Free)</strong> whenever your cart includes a <strong>Free Delivery Combo</strong> (such as our MP5 Combo Offer or M416 + Intelligence Book Combo)! For other items, flat shipping is ₹50 inside Kerala and ₹70 outside Kerala.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I prepare the Gel Balls Ammo Pack?</summary>
+            <p>
+              Soak the dry beads in clean water for 3–4 hours until they expand to 7–8mm full size. Drain excess water before loading into your blaster hopper or magazine.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand__name">AURA<span>WIN</span></div>
+        <p class="footer-note">Gel Blasters, Combos &amp; Novelty Toys for Kids, Teens &amp; Adults.</p>
+      </div>
+      <div class="footer-meta">
+        <span>Delivery: Inside Kerala (+₹50) • Outside Kerala (+₹70) • Free on Combos</span>
+        <span>
+          &copy; <span id="yearSpan"></span> Aura Win. All rights reserved. •
+          <a href="admin.html" class="footer-admin-link">Catalog Admin</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Cart Pill -->
+  <button
+    type="button"
+    class="floating-cart"
+    id="floatingCartBtn"
+    aria-label="Open shopping cart"
+  >
+    <span class="floating-cart__left">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="21" r="1" />
+        <circle cx="20" cy="21" r="1" />
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+      </svg>
+      <span id="floatingCartLabel">0 Items</span>
+    </span>
+    <span class="floating-cart__divider" aria-hidden="true"></span>
+    <span class="floating-cart__total" id="floatingCartTotal">₹0</span>
+    <span class="floating-cart__cta">View Cart →</span>
+  </button>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" aria-hidden="true"></div>
+  <aside
+    class="cart-drawer"
+    id="cartDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartDrawerTitle"
+    aria-hidden="true"
+  >
+    <div class="cart-drawer__header">
+      <div>
+        <h2 id="cartDrawerTitle">Your Aura Win Cart</h2>
+        <p class="cart-drawer__sub" id="cartSubtitle">0 items selected</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Close cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Free Delivery Banner -->
+    <div class="delivery-banner" id="deliveryBanner">
+      <p id="deliveryBannerText">Add a Free Delivery Combo to get FREE ₹0 Delivery!</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="deliveryProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="cart-drawer__body">
+      <!-- Empty Cart State -->
+      <div class="cart-empty" id="cartEmptyState">
+        <div class="cart-empty__icon" aria-hidden="true">🎯</div>
+        <h3>Your cart is empty</h3>
+        <p>Load up on gel blasters, value combos, or fun toys to get started.</p>
+        <button type="button" class="btn btn--primary" id="browseFromCartBtn">
+          Browse Products
+        </button>
+      </div>
+
+      <!-- Cart Items -->
+      <ul class="cart-items" id="cartItemsList"></ul>
+
+      <!-- Cart Summary + Delivery + WhatsApp Checkout Form -->
+      <div class="cart-checkout-section" id="cartCheckoutSection">
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="cartSubtotal">₹0</strong>
+          </div>
+
+          <div class="delivery-region">
+            <span class="delivery-region__label">Select Delivery Region</span>
+            <div class="region-options">
+              <label class="region-option">
+                <input type="radio" name="deliveryRegion" value="inside_kerala" checked />
+                <span class="region-option__box">
+                  <span>Inside Kerala</span>
+                  <strong id="regionInsideFee">+₹50</strong>
+                </span>
+              </label>
+              <label class="region-option">
+                <input type="radio" name="deliveryRegion" value="outside_kerala" />
+                <span class="region-option__box">
+                  <span>Outside Kerala</span>
+                  <strong id="regionOutsideFee">+₹70</strong>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span>
+              Delivery Charge
+              <small class="free-reason" id="freeDeliveryReason"></small>
+            </span>
+            <strong id="cartDeliveryFee">₹50</strong>
+          </div>
+
+          <div class="summary-row summary-row--grand">
+            <span>Grand Total</span>
+            <strong id="cartGrandTotal">₹0</strong>
+          </div>
+        </div>
+
+        <form id="checkoutForm" class="checkout-form" novalidate>
+          <h3>Customer Delivery Details</h3>
+
+          <div class="form-field">
+            <label for="customerName">Full Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="customerName"
+              name="customerName"
+              placeholder="e.g. Arjun Nair"
+              autocomplete="name"
+              required
+            />
+            <span class="field-error" id="errorName"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="customerPhone">Phone Number <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="customerPhone"
+              name="customerPhone"
+              placeholder="10-digit mobile / WhatsApp number"
+              autocomplete="tel"
+              inputmode="numeric"
+              required
+            />
+            <span class="field-error" id="errorPhone"></span>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="customerPlace">Place / City <span class="req">*</span></label>
+              <input
+                type="text"
+                id="customerPlace"
+                name="customerPlace"
+                placeholder="e.g. Kozhikode"
+                autocomplete="address-level2"
+                required
+              />
+              <span class="field-error" id="errorPlace"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="customerPincode">Pincode <span class="req">*</span></label>
+              <input
+                type="text"
+                id="customerPincode"
+                name="customerPincode"
+                placeholder="6-digit pincode"
+                autocomplete="postal-code"
+                inputmode="numeric"
+                maxlength="6"
+                required
+              />
+              <span class="field-error" id="errorPincode"></span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="customerAddress">Address <span class="req">*</span></label>
+            <textarea
+              id="customerAddress"
+              name="customerAddress"
+              rows="2"
+              placeholder="House/Flat No., Building, Street / Road"
+              autocomplete="street-address"
+              required
+            ></textarea>
+            <span class="field-error" id="errorAddress"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="customerLandmark">Landmark <span class="req">*</span></label>
+            <input
+              type="text"
+              id="customerLandmark"
+              name="customerLandmark"
+              placeholder="e.g. Near Beach Hospital / Main Junction"
+              required
+            />
+            <span class="field-error" id="errorLandmark"></span>
+          </div>
+
+          <p class="form-alert" id="checkoutFormAlert" role="alert"></p>
+
+          <button type="submit" class="btn-whatsapp" id="orderWhatsappBtn">
+            <svg class="wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.29-1.65a11.88 11.88 0 0 0 5.77 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.06 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+            </svg>
+            Confirm Your Order
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <script src="catalog-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Win — Catalog &amp; Pricing Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <header class="site-header">
+    <div class="container header-inner admin-header">
+      <a href="index.html" class="brand" aria-label="Aura Win Storefront">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#awGradAdmin)" />
+            <path d="M18 7L27 27H22.2L18 17.2L13.8 27H9L18 7Z" fill="#0B1120" />
+            <circle cx="18" cy="23.5" r="2.2" fill="#00D2FF" />
+            <defs>
+              <linearGradient id="awGradAdmin" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF5A1F" />
+                <stop offset="1" stop-color="#FF8A00" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">AURA<span>WIN</span></span>
+          <span class="brand__tag">CATALOG &amp; PRICING ADMIN</span>
+        </span>
+      </a>
+
+      <div class="admin-header__actions">
+        <span class="sync-pill" id="syncStatusPill">Loading…</span>
+        <button type="button" class="btn btn--outline btn--sm" id="exportCatalogBtn">Export JSON</button>
+        <label class="btn btn--outline btn--sm import-btn-label">
+          Import JSON
+          <input type="file" id="importCatalogInput" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" class="btn btn--ghost btn--sm" id="resetCatalogBtn">Reset Defaults</button>
+        <a href="index.html" class="btn btn--primary btn--sm">View Storefront →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- KPI Overview -->
+    <section class="admin-kpis" aria-label="Catalog Summary">
+      <div class="kpi-card">
+        <span>Total Products</span>
+        <strong id="kpiTotal">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Visible on Store</span>
+        <strong id="kpiActive">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Combos</span>
+        <strong id="kpiCombos">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Free Delivery Items</span>
+        <strong id="kpiFreeDelivery">0</strong>
+      </div>
+    </section>
+
+    <!-- Store & Delivery Settings -->
+    <section class="admin-panel-card">
+      <div class="panel-head">
+        <div>
+          <h2>Store &amp; Delivery Settings</h2>
+          <p>Update your WhatsApp checkout number and regional delivery charges.</p>
+        </div>
+      </div>
+      <form id="settingsForm" class="settings-grid">
+        <div class="form-field">
+          <label for="settingWhatsapp">WhatsApp Business Number (with country code)</label>
+          <input type="text" id="settingWhatsapp" placeholder="e.g. 917012881961" required />
+        </div>
+        <div class="form-field">
+          <label for="settingInsideFee">Inside Kerala Delivery (₹)</label>
+          <input type="number" id="settingInsideFee" min="0" step="1" required />
+        </div>
+        <div class="form-field">
+          <label for="settingOutsideFee">Outside Kerala Delivery (₹)</label>
+          <input type="number" id="settingOutsideFee" min="0" step="1" required />
+        </div>
+        <div class="settings-submit">
+          <button type="submit" class="btn btn--primary">Save Store Settings</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- GitHub Repo Sync (for live GitHub Pages editing) -->
+    <section class="admin-panel-card">
+      <div class="panel-head panel-head--catalog">
+        <div>
+          <h2>GitHub Repo Sync</h2>
+          <p>
+            Connect your GitHub repository so edits saved here commit directly to <code>catalog.json</code> (works live on GitHub Pages). Your token stays only in this browser.
+          </p>
+        </div>
+        <span class="gh-status-badge" id="ghStatusText">Not connected</span>
+      </div>
+
+      <form id="githubSyncForm" class="github-grid">
+        <div class="form-field">
+          <label for="ghOwner">GitHub Username / Owner</label>
+          <input type="text" id="ghOwner" placeholder="e.g. your-username" autocomplete="username" />
+        </div>
+        <div class="form-field">
+          <label for="ghRepo">Repository Name</label>
+          <input type="text" id="ghRepo" placeholder="e.g. aura-win-store" />
+        </div>
+        <div class="form-field">
+          <label for="ghBranch">Branch</label>
+          <input type="text" id="ghBranch" value="main" placeholder="main" />
+        </div>
+        <div class="form-field">
+          <label for="ghToken">Personal Access Token (Contents: Read &amp; Write)</label>
+          <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" />
+        </div>
+        <div class="github-actions">
+          <button type="submit" class="btn btn--primary" id="ghConnectBtn">Test &amp; Connect GitHub</button>
+          <button type="button" class="btn btn--outline" id="ghPushNowBtn">Push Catalog Now</button>
+          <button type="button" class="btn btn--ghost" id="ghDisconnectBtn">Disconnect</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Product Catalog & Pricing Manager -->
+    <section class="admin-panel-card">
+      <div class="panel-head panel-head--catalog">
+        <div>
+          <h2>Catalog &amp; Pricing Editor</h2>
+          <p>Edit prices, struck-through MRPs, visibility, or full product details. Changes sync live to the storefront.</p>
+        </div>
+        <div class="catalog-head-actions">
+          <button type="button" class="btn btn--outline" id="saveAllPricesBtn">Save All Pricing Changes</button>
+          <button type="button" class="btn btn--primary" id="addProductBtn">+ Add New Product</button>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <input
+          type="search"
+          id="adminSearchInput"
+          class="admin-search"
+          placeholder="Search products by name, ID, or description…"
+          aria-label="Search products"
+        />
+        <div class="filter-bar admin-filters" role="tablist" aria-label="Filter catalog">
+          <button type="button" class="filter-chip is-active" data-admin-cat="All">All</button>
+          <button type="button" class="filter-chip" data-admin-cat="Gel Blasters">Gel Blasters</button>
+          <button type="button" class="filter-chip" data-admin-cat="Combos">Combos</button>
+          <button type="button" class="filter-chip" data-admin-cat="Accessories & Toys">Accessories &amp; Toys</button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price (₹)</th>
+              <th>Original MRP (₹)</th>
+              <th>Free Delivery</th>
+              <th>Visible</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductRows"></tbody>
+        </table>
+      </div>
+
+      <div class="admin-empty" id="adminEmptyState" hidden>
+        No products match your filter. Try clearing your search or add a new product.
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-backdrop" id="productModalBackdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <div class="admin-modal__head">
+        <h2 id="productModalTitle">Edit Product</h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="productModalForm" class="admin-modal__form">
+        <input type="hidden" id="editOriginalId" />
+
+        <div class="modal-grid">
+          <div class="form-field">
+            <label for="fieldName">Product Title <span class="req">*</span></label>
+            <input type="text" id="fieldName" required placeholder="e.g. Tactical Gel Blaster X2" />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldCategory">Category <span class="req">*</span></label>
+            <select id="fieldCategory" required>
+              <option value="Gel Blasters">Gel Blasters</option>
+              <option value="Combos">Combos</option>
+              <option value="Accessories & Toys">Accessories &amp; Toys</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="fieldPrice">Selling Price (₹) <span class="req">*</span></label>
+            <input type="number" id="fieldPrice" min="0" step="1" required />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldOriginalPrice">Original / Struck-through MRP (₹)</label>
+            <input type="number" id="fieldOriginalPrice" min="0" step="1" placeholder="Optional (leave blank if none)" />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldBadge">Badge Text</label>
+            <input type="text" id="fieldBadge" placeholder="e.g. POPULAR, SAVE ₹200, FREE DELIVERY" />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldBadgeStyle">Badge Color Style</label>
+            <select id="fieldBadgeStyle">
+              <option value="default">Electric Blue (Default)</option>
+              <option value="hot">Neon Orange (Hot / Deal)</option>
+              <option value="free">Emerald Green (Free Delivery)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-image-row">
+          <img id="fieldImagePreview" src="assets/hero-blaster.jpg" alt="Product preview" class="modal-img-preview" />
+          <div class="modal-image-inputs">
+            <div class="form-field">
+              <label for="fieldAssetSelect">Pick Existing Image in assets/</label>
+              <select id="fieldAssetSelect">
+                <option value="">-- Choose existing asset or enter custom below --</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fieldImage">Image Path or URL <span class="req">*</span></label>
+              <input type="text" id="fieldImage" required placeholder="assets/mp7-blaster.jpg" />
+            </div>
+            <div class="form-field">
+              <label for="fieldImageUpload">Or Upload New Image File</label>
+              <input type="file" id="fieldImageUpload" accept="image/*" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="fieldDescription">Short Description <span class="req">*</span></label>
+          <textarea id="fieldDescription" rows="3" required placeholder="Describe key features, age group, and contents…"></textarea>
+        </div>
+
+        <div class="modal-toggles">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="fieldFreeDelivery" />
+            <span>Free Delivery Item (₹0 shipping when in cart)</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="fieldActive" checked />
+            <span>Visible on Storefront</span>
+          </label>
+        </div>
+
+        <div class="admin-modal__foot">
+          <button type="button" class="btn btn--ghost" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn--primary" id="saveModalBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="catalog-store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
