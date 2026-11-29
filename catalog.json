@@ -1,127 +1,127 @@
 {
-  "whatsappNumber": "7012881961",
-  "deliveryRates": {
-    "inside_kerala": {
-      "label": "Inside Kerala",
-      "fee": 50
-    },
-    "outside_kerala": {
-      "label": "Outside Kerala",
-      "fee": 70
-    }
-  },
-  "products": [
-    {
-      "id": "mp7-blaster",
-      "name": "MP7 Gel Blaster Gun",
-      "category": "Gel Blasters",
-      "price": 499,
-      "originalPrice": null,
-      "freeDelivery": false,
-      "active": false,
-      "badge": "POPULAR",
-      "badgeStyle": "default",
-      "image": "assets/mp7-blaster.jpg",
-      "imageFit": "cover",
-      "description": "Compact, lightweight electric gel blaster built for agile indoor & backyard battles. Easy hopper load for ages 6+."
-    },
-    {
-      "id": "mp5-blaster",
-      "name": "MP5 Gel Blaster Gun",
-      "category": "Gel Blasters",
-      "price": 699,
-      "originalPrice": 899,
-      "freeDelivery": false,
-      "active": false,
-      "badge": "FAN FAVORITE",
-      "badgeStyle": "default",
-      "image": "assets/mp5-blaster.jpg",
-      "imageFit": "cover",
-      "description": "Tactical MP5-style blaster with ergonomic foregrip, smooth automatic firing, and rapid-feed gel magazine."
-    },
-    {
-      "id": "m416-blaster",
-      "name": "M416 Gel Blaster Gun",
-      "category": "Gel Blasters",
-      "price": 950,
-      "originalPrice": 999,
-      "freeDelivery": false,
-      "active": true,
-      "badge": "PRO PICK",
-      "badgeStyle": "hot",
-      "image": "assets/m416-blaster.jpg",
-      "imageFit": "cover",
-      "description": "Long-range M416 rifle blaster with sporty optic sight, high-capacity feed, and serious outdoor battle presence."
-    },
-    {
-      "id": "gel-ammo-pack",
-      "name": "Gel Balls Ammo Pack",
-      "category": "Accessories & Toys",
-      "price": 49,
-      "originalPrice": 59,
-      "freeDelivery": false,
-      "active": true,
-      "badge": "ESSENTIAL",
-      "badgeStyle": "default",
-      "image": "assets/gel-ammo.jpg",
-      "imageFit": "cover",
-      "description": "Eco-safe, biodegradable 7–8mm water gel beads. Just soak in water for 3–4 hours—bursts cleanly with zero stains."
-    },
-    {
-      "id": "water-shooter-camera",
-      "name": "Water Shooter Camera",
-      "category": "Accessories & Toys",
-      "price": 149,
-      "originalPrice": 199,
-      "freeDelivery": false,
-      "active": true,
-      "badge": "PARTY HIT",
-      "badgeStyle": "default",
-      "image": "assets/water-camera.jpg",
-      "imageFit": "cover",
-      "description": "Hilarious novelty prank camera! Ask friends to smile and tap the shutter for a surprise burst of clean water."
-    },
-    {
-      "id": "koya-koya-toy",
-      "name": "Konja Konja Toy",
-      "category": "Accessories & Toys",
-      "price": 149,
-      "originalPrice": 199,
-      "freeDelivery": false,
-      "active": true,
-      "badge": "KIDS LOVE IT",
-      "badgeStyle": "default",
-      "image": "assets/konja-konja-toy.jpg",
-      "imageFit": "cover",
-      "description": "Cool matte-black novelty silicone squeeze & keychain toy with beaded wrist strap—fun pocket & backpack buddy for kids and teens."
-    },
-    {
-      "id": "mp5-combo-offer",
-      "name": "MP5 Combo Offer",
-      "category": "Combos",
-      "price": 999,
-      "originalPrice": 1200,
-      "freeDelivery": true,
-      "active": true,
-      "badge": "SAVE ₹200 • FREE DELIVERY",
-      "badgeStyle": "free",
-      "image": "assets/combo-mp5-offer.jpg",
-      "imageFit": "contain",
-      "description": "MP5 Gel Blaster (1 Pc) + Water Camera Toy (1 Pc) + Konja Konja Toy (1 Pc) + Gel Ammo (1 Packet). All Kerala Free Delivery!"
-    },
-    {
-      "id": "m416-intelligence-combo",
-      "name": "M416 + Intelligence Book Combo",
-      "category": "Combos",
-      "price": 1299,
-      "originalPrice": 1999,
-      "freeDelivery": true,
-      "active": true,
-      "badge": "SAVE ₹700 • FREE DELIVERY",
-      "badgeStyle": "hot",
-      "image": "assets/combo-m416-book.jpg",
-      "imageFit": "contain",
-      "description": "Play Smart, Learn More! M416 Gel Blaster + Phonetic Intelligence Learning Book. Safe, durable gift with Kerala Free Delivery!"
-    }
-  ]
+    "whatsappNumber":  "7012881961",
+    "deliveryRates":  {
+                          "inside_kerala":  {
+                                                "label":  "Inside Kerala",
+                                                "fee":  50
+                                            },
+                          "outside_kerala":  {
+                                                 "label":  "Outside Kerala",
+                                                 "fee":  70
+                                             }
+                      },
+    "products":  [
+                     {
+                         "id":  "mp7-blaster",
+                         "name":  "MP7 Gel Blaster Gun",
+                         "category":  "Gel Blasters",
+                         "price":  499,
+                         "originalPrice":  null,
+                         "freeDelivery":  false,
+                         "active":  false,
+                         "badge":  "POPULAR",
+                         "badgeStyle":  "default",
+                         "image":  "assets/mp7-blaster.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Compact, lightweight electric gel blaster built for agile indoor \u0026 backyard battles. Easy hopper load for ages 6+."
+                     },
+                     {
+                         "id":  "mp5-blaster",
+                         "name":  "MP5 Gel Blaster Gun",
+                         "category":  "Gel Blasters",
+                         "price":  699,
+                         "originalPrice":  899,
+                         "freeDelivery":  false,
+                         "active":  false,
+                         "badge":  "FAN FAVORITE",
+                         "badgeStyle":  "default",
+                         "image":  "assets/mp5-blaster.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Tactical MP5-style blaster with ergonomic foregrip, smooth automatic firing, and rapid-feed gel magazine."
+                     },
+                     {
+                         "id":  "m416-blaster",
+                         "name":  "M416 Gel Blaster Gun",
+                         "category":  "Gel Blasters",
+                         "price":  950,
+                         "originalPrice":  999,
+                         "freeDelivery":  false,
+                         "active":  true,
+                         "badge":  "PRO PICK",
+                         "badgeStyle":  "hot",
+                         "image":  "assets/m416-blaster.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Long-range M416 rifle blaster with sporty optic sight, high-capacity feed, and serious outdoor battle presence."
+                     },
+                     {
+                         "id":  "gel-ammo-pack",
+                         "name":  "Gel Balls Ammo Pack",
+                         "category":  "Accessories \u0026 Toys",
+                         "price":  49,
+                         "originalPrice":  59,
+                         "freeDelivery":  false,
+                         "active":  true,
+                         "badge":  "ESSENTIAL",
+                         "badgeStyle":  "default",
+                         "image":  "assets/gel-ammo.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Eco-safe, biodegradable 7–8mm water gel beads. Just soak in water for 3–4 hours—bursts cleanly with zero stains."
+                     },
+                     {
+                         "id":  "water-shooter-camera",
+                         "name":  "Water Shooter Camera",
+                         "category":  "Accessories \u0026 Toys",
+                         "price":  149,
+                         "originalPrice":  199,
+                         "freeDelivery":  false,
+                         "active":  true,
+                         "badge":  "PARTY HIT",
+                         "badgeStyle":  "default",
+                         "image":  "assets/water-camera.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Hilarious novelty prank camera! Ask friends to smile and tap the shutter for a surprise burst of clean water."
+                     },
+                     {
+                         "id":  "koya-koya-toy",
+                         "name":  "Konja Konja Toy",
+                         "category":  "Accessories \u0026 Toys",
+                         "price":  149,
+                         "originalPrice":  199,
+                         "freeDelivery":  false,
+                         "active":  true,
+                         "badge":  "KIDS LOVE IT",
+                         "badgeStyle":  "default",
+                         "image":  "assets/konja-konja-toy.jpg",
+                         "imageFit":  "cover",
+                         "description":  "Cool matte-black novelty silicone squeeze \u0026 keychain toy with beaded wrist strap—fun pocket \u0026 backpack buddy for kids and teens."
+                     },
+                     {
+                         "id":  "mp5-combo-offer",
+                         "name":  "MP5 Combo Offer",
+                         "category":  "Combos",
+                         "price":  999,
+                         "originalPrice":  1200,
+                         "freeDelivery":  true,
+                         "active":  true,
+                         "badge":  "SAVE ₹200 • FREE DELIVERY",
+                         "badgeStyle":  "free",
+                         "image":  "assets/combo-mp5-offer.jpg",
+                         "imageFit":  "contain",
+                         "description":  "MP5 Gel Blaster (1 Pc) + Water Camera Toy (1 Pc) + Konja Konja Toy (1 Pc) + Gel Ammo (1 Packet). All Kerala Free Delivery!"
+                     },
+                     {
+                         "id":  "m416-intelligence-combo",
+                         "name":  "M416 + Intelligence Book Combo",
+                         "category":  "Combos",
+                         "price":  1299,
+                         "originalPrice":  1999,
+                         "freeDelivery":  true,
+                         "active":  true,
+                         "badge":  "SAVE ₹700 • FREE DELIVERY",
+                         "badgeStyle":  "hot",
+                         "image":  "assets/combo-m416-book.jpg",
+                         "imageFit":  "contain",
+                         "description":  "Play Smart, Learn More! M416 Gel Blaster + Phonetic Intelligence Learning Book. Safe, durable gift with Kerala Free Delivery!"
+                     }
+                 ]
 }
