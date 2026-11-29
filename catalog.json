@@ -1,5 +1,5 @@
 {
-  "whatsappNumber": "917012881961",
+  "whatsappNumber": "7012881961",
   "deliveryRates": {
     "inside_kerala": {
       "label": "Inside Kerala",
@@ -22,6 +22,7 @@
       "badge": "POPULAR",
       "badgeStyle": "default",
       "image": "assets/mp7-blaster.jpg",
+      "imageFit": "cover",
       "description": "Compact, lightweight electric gel blaster built for agile indoor & backyard battles. Easy hopper load for ages 6+."
     },
     {
@@ -31,10 +32,11 @@
       "price": 699,
       "originalPrice": 899,
       "freeDelivery": false,
-      "active": true,
+      "active": false,
       "badge": "FAN FAVORITE",
       "badgeStyle": "default",
       "image": "assets/mp5-blaster.jpg",
+      "imageFit": "cover",
       "description": "Tactical MP5-style blaster with ergonomic foregrip, smooth automatic firing, and rapid-feed gel magazine."
     },
     {
@@ -48,6 +50,7 @@
       "badge": "PRO PICK",
       "badgeStyle": "hot",
       "image": "assets/m416-blaster.jpg",
+      "imageFit": "cover",
       "description": "Long-range M416 rifle blaster with sporty optic sight, high-capacity feed, and serious outdoor battle presence."
     },
     {
@@ -61,6 +64,7 @@
       "badge": "ESSENTIAL",
       "badgeStyle": "default",
       "image": "assets/gel-ammo.jpg",
+      "imageFit": "cover",
       "description": "Eco-safe, biodegradable 7–8mm water gel beads. Just soak in water for 3–4 hours—bursts cleanly with zero stains."
     },
     {
@@ -74,6 +78,7 @@
       "badge": "PARTY HIT",
       "badgeStyle": "default",
       "image": "assets/water-camera.jpg",
+      "imageFit": "cover",
       "description": "Hilarious novelty prank camera! Ask friends to smile and tap the shutter for a surprise burst of clean water."
     },
     {
@@ -87,6 +92,7 @@
       "badge": "KIDS LOVE IT",
       "badgeStyle": "default",
       "image": "assets/konja-konja-toy.jpg",
+      "imageFit": "cover",
       "description": "Cool matte-black novelty silicone squeeze & keychain toy with beaded wrist strap—fun pocket & backpack buddy for kids and teens."
     },
     {
