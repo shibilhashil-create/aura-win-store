@@ -84,6 +84,16 @@ const els = {
   toast: document.getElementById("toast"),
   heroComboBtn: document.getElementById("heroComboBtn"),
   bannerComboBtn: document.getElementById("bannerComboBtn"),
+  ammoSuggestionBar: document.getElementById("ammoSuggestionBar"),
+  ammoBarImg: document.getElementById("ammoBarImg"),
+  ammoBarTitle: document.getElementById("ammoBarTitle"),
+  ammoBarAddBtn: document.getElementById("ammoBarAddBtn"),
+  ammoBarCloseBtn: document.getElementById("ammoBarCloseBtn"),
+  cartAmmoUpsell: document.getElementById("cartAmmoUpsell"),
+  cartAmmoImg: document.getElementById("cartAmmoImg"),
+  cartAmmoTitle: document.getElementById("cartAmmoTitle"),
+  cartAmmoPrice: document.getElementById("cartAmmoPrice"),
+  cartAmmoAddBtn: document.getElementById("cartAmmoAddBtn"),
   yearSpan: document.getElementById("yearSpan"),
 };
 
@@ -311,6 +321,72 @@ function renderCart() {
   els.cartDeliveryFee.style.color = isFreeDelivery ? "var(--accent-emerald)" : "";
   els.freeDeliveryReason.textContent = freeReason;
   els.cartGrandTotal.textContent = formatINR(grandTotal);
+
+  renderAmmoUpsells();
+}
+
+// =========================================================
+// Smart Blaster -> Ammo Suggestion Logic
+// =========================================================
+function isGunProduct(product) {
+  if (!product) return false;
+  if (product.category === "Gel Blasters") return true;
+  return /blaster|mp5|mp7|m416/i.test(`${product.id} ${product.name}`);
+}
+
+function getAmmoProduct() {
+  return PRODUCTS.find(
+    (p) => p.active !== false && (p.id === "gel-ammo-pack" || /ammo/i.test(`${p.id} ${p.name}`))
+  );
+}
+
+function getAmmoUpsellState() {
+  const entries = getCartEntries();
+  const ammoProduct = getAmmoProduct();
+  if (!ammoProduct) return { shouldSuggest: false, ammoProduct: null };
+  const hasGunInCart = entries.some((entry) => isGunProduct(entry.product));
+  const hasAmmoInCart = (state.cart[ammoProduct.id] || 0) > 0;
+  return {
+    shouldSuggest: hasGunInCart && !hasAmmoInCart,
+    ammoProduct,
+  };
+}
+
+let ammoBarTimer = null;
+function hideAmmoSuggestionBar() {
+  if (els.ammoSuggestionBar) {
+    els.ammoSuggestionBar.hidden = true;
+  }
+  clearTimeout(ammoBarTimer);
+}
+
+function showAmmoSuggestionBar(ammoProduct) {
+  if (!els.ammoSuggestionBar || !ammoProduct) return;
+  els.ammoBarImg.src = ammoProduct.image;
+  els.ammoBarImg.alt = ammoProduct.name;
+  els.ammoBarTitle.textContent = `${ammoProduct.name} — ${formatINR(ammoProduct.price)}`;
+  els.ammoSuggestionBar.hidden = false;
+  clearTimeout(ammoBarTimer);
+  ammoBarTimer = setTimeout(() => {
+    hideAmmoSuggestionBar();
+  }, 7000);
+}
+
+function renderAmmoUpsells() {
+  const { shouldSuggest, ammoProduct } = getAmmoUpsellState();
+  if (!shouldSuggest) {
+    if (els.cartAmmoUpsell) els.cartAmmoUpsell.hidden = true;
+    hideAmmoSuggestionBar();
+    return;
+  }
+
+  if (els.cartAmmoUpsell) {
+    els.cartAmmoUpsell.hidden = false;
+    els.cartAmmoImg.src = ammoProduct.image;
+    els.cartAmmoImg.alt = ammoProduct.name;
+    els.cartAmmoTitle.textContent = ammoProduct.name;
+    els.cartAmmoPrice.textContent = `Add extra eco-safe beads for ${formatINR(ammoProduct.price)}`;
+  }
 }
 
 // =========================================================
@@ -323,6 +399,12 @@ function addToCart(productId, showFeedback = true) {
   saveCart();
   renderProducts();
   renderCart();
+
+  const { shouldSuggest, ammoProduct } = getAmmoUpsellState();
+  if (isGunProduct(product) && shouldSuggest) {
+    showAmmoSuggestionBar(ammoProduct);
+  }
+
   if (showFeedback) {
     showToast(`Added "${product.name}" to cart`);
   }
@@ -600,6 +682,22 @@ function bindEvents() {
     closeCartDrawer();
     document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
   });
+
+  // Smart Ammo Upsell buttons
+  [els.ammoBarAddBtn, els.cartAmmoAddBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const ammo = getAmmoProduct();
+      if (ammo) {
+        addToCart(ammo.id);
+        hideAmmoSuggestionBar();
+      }
+    });
+  });
+
+  if (els.ammoBarCloseBtn) {
+    els.ammoBarCloseBtn.addEventListener("click", hideAmmoSuggestionBar);
+  }
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && els.cartDrawer.classList.contains("is-open")) {
