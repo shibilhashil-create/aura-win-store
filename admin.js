@@ -25,7 +25,9 @@ const dom = {
   ghStatusText: document.getElementById("ghStatusText"),
   ghConnectBtn: document.getElementById("ghConnectBtn"),
   ghPushNowBtn: document.getElementById("ghPushNowBtn"),
+  ghSyncAllBtn: document.getElementById("ghSyncAllBtn"),
   ghDisconnectBtn: document.getElementById("ghDisconnectBtn"),
+  ghFeedbackBox: document.getElementById("ghFeedbackBox"),
   adminSearchInput: document.getElementById("adminSearchInput"),
   filterChips: document.querySelectorAll("[data-admin-cat]"),
   adminProductRows: document.getElementById("adminProductRows"),
@@ -92,6 +94,24 @@ function renderGitHubStatus(messageOverride) {
     : "Not connected";
 }
 
+function showGitHubFeedback(type, message) {
+  if (!dom.ghFeedbackBox) return;
+  if (!message) {
+    dom.ghFeedbackBox.hidden = true;
+    dom.ghFeedbackBox.textContent = "";
+    dom.ghFeedbackBox.className = "gh-feedback";
+    return;
+  }
+  dom.ghFeedbackBox.hidden = false;
+  dom.ghFeedbackBox.textContent = message;
+  dom.ghFeedbackBox.className =
+    type === "error"
+      ? "gh-feedback is-error"
+      : type === "success"
+      ? "gh-feedback is-success"
+      : "gh-feedback";
+}
+
 function populateGitHubForm() {
   const cfg = window.AuraCatalog.loadGitHubConfig();
   dom.ghOwner.value = cfg.owner;
@@ -121,9 +141,13 @@ async function persistCatalog(message) {
   renderRows();
   if (result.githubError) {
     renderGitHubStatus(`Sync error: ${result.githubError}`);
+    showGitHubFeedback("error", `GitHub Push Failed: ${result.githubError}`);
     showToast(`Saved locally — GitHub error: ${result.githubError}`);
   } else {
-    if (result.savedToGitHub) renderGitHubStatus();
+    if (result.savedToGitHub) {
+      renderGitHubStatus();
+      showGitHubFeedback("success", "Committed updated catalog.json to GitHub ✓");
+    }
     if (message) showToast(message);
   }
 }
@@ -164,7 +188,7 @@ function renderRows() {
       const idx = catalog.products.findIndex((item) => item.id === p.id);
       return `
         <tr data-id="${escapeHtml(p.id)}" class="${p.active === false ? "is-hidden-item" : ""}">
-          <td>
+          <td data-col="product">
             <div class="table-product">
               <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
               <div>
@@ -175,8 +199,8 @@ function renderRows() {
               </div>
             </div>
           </td>
-          <td>${escapeHtml(p.category)}</td>
-          <td>
+          <td data-col="category" data-label="Category">${escapeHtml(p.category)}</td>
+          <td data-col="price" data-label="Price (₹)">
             <input
               type="number"
               class="inline-price-input"
@@ -188,7 +212,7 @@ function renderRows() {
               aria-label="Selling price for ${escapeHtml(p.name)}"
             />
           </td>
-          <td>
+          <td data-col="mrp" data-label="Original MRP (₹)">
             <input
               type="number"
               class="inline-price-input"
@@ -201,19 +225,19 @@ function renderRows() {
               aria-label="Original MRP for ${escapeHtml(p.name)}"
             />
           </td>
-          <td>
+          <td data-col="free" data-label="Free Delivery">
             <label class="switch-toggle" aria-label="Toggle free delivery for ${escapeHtml(p.name)}">
               <input type="checkbox" data-toggle="freeDelivery" data-id="${escapeHtml(p.id)}" ${p.freeDelivery ? "checked" : ""} />
               <span class="switch-slider"></span>
             </label>
           </td>
-          <td>
+          <td data-col="active" data-label="Visible">
             <label class="switch-toggle" aria-label="Toggle visibility for ${escapeHtml(p.name)}">
               <input type="checkbox" data-toggle="active" data-id="${escapeHtml(p.id)}" ${p.active !== false ? "checked" : ""} />
               <span class="switch-slider"></span>
             </label>
           </td>
-          <td>
+          <td data-col="actions">
             <div class="row-actions">
               <button type="button" class="mini-btn" data-row-action="up" data-id="${escapeHtml(p.id)}" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button>
               <button type="button" class="mini-btn" data-row-action="down" data-id="${escapeHtml(p.id)}" ${idx === catalog.products.length - 1 ? "disabled" : ""} title="Move down">↓</button>
@@ -530,7 +554,7 @@ function bindEvents() {
   // GitHub Repo Sync handlers
   dom.githubSyncForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const cfg = window.AuraCatalog.saveGitHubConfig({
+    let cfg = window.AuraCatalog.saveGitHubConfig({
       owner: dom.ghOwner.value,
       repo: dom.ghRepo.value,
       branch: dom.ghBranch.value,
@@ -538,17 +562,32 @@ function bindEvents() {
     });
     if (!window.AuraCatalog.hasGitHubConfig(cfg)) {
       renderGitHubStatus("Enter Owner, Repo & Token");
+      showGitHubFeedback("error", "Please fill in GitHub Username / Owner, Repository Name, and Personal Access Token.");
       showToast("Please fill in GitHub Owner, Repository, and Token.");
       return;
     }
     dom.ghConnectBtn.disabled = true;
     renderGitHubStatus("Testing connection…");
+    showGitHubFeedback("info", "Checking repository access on GitHub…");
     try {
       const info = await window.AuraCatalog.testGitHubConnection(cfg);
+      if (info.defaultBranch && info.defaultBranch !== cfg.branch) {
+        dom.ghBranch.value = info.defaultBranch;
+        cfg = window.AuraCatalog.saveGitHubConfig({ ...cfg, branch: info.defaultBranch });
+      }
       renderGitHubStatus(`Connected: ${info.fullName} (${cfg.branch}) ✓`);
+      if (!info.canPush) {
+        showGitHubFeedback(
+          "error",
+          `Connected to ${info.fullName}, but this token only has read access. Update the token's Repository permission "Contents" to "Read and write".`
+        );
+      } else {
+        showGitHubFeedback("success", `Connected to ${info.fullName} on branch "${cfg.branch}" ✓`);
+      }
       showToast(`Connected to ${info.fullName}!`);
     } catch (err) {
-      renderGitHubStatus(`Error: ${err.message}`);
+      renderGitHubStatus("Connection failed");
+      showGitHubFeedback("error", err.message);
       showToast(err.message);
     } finally {
       dom.ghConnectBtn.disabled = false;
@@ -563,27 +602,73 @@ function bindEvents() {
       token: dom.ghToken.value,
     });
     if (!window.AuraCatalog.hasGitHubConfig(cfg)) {
+      showGitHubFeedback("error", "Connect your GitHub repository and token first.");
       showToast("Connect your GitHub repository and token first.");
       return;
     }
     dom.ghPushNowBtn.disabled = true;
     renderGitHubStatus("Pushing catalog.json…");
+    showGitHubFeedback("info", `Pushing catalog.json to ${cfg.owner}/${cfg.repo} (${cfg.branch})…`);
     try {
       await window.AuraCatalog.pushCatalogToGitHub(catalog, cfg);
       renderGitHubStatus(`Pushed to ${cfg.owner}/${cfg.repo} ✓`);
       setSyncBadge(true, "Synced to GitHub ✓");
+      showGitHubFeedback("success", `Successfully committed catalog.json to ${cfg.owner}/${cfg.repo} (${cfg.branch}) ✓`);
       showToast("catalog.json pushed to GitHub!");
     } catch (err) {
-      renderGitHubStatus(`Push failed: ${err.message}`);
+      renderGitHubStatus("Push failed");
+      showGitHubFeedback("error", `Push failed: ${err.message}`);
       showToast(err.message);
     } finally {
       dom.ghPushNowBtn.disabled = false;
     }
   });
 
+  dom.ghSyncAllBtn.addEventListener("click", async () => {
+    const cfg = window.AuraCatalog.saveGitHubConfig({
+      owner: dom.ghOwner.value,
+      repo: dom.ghRepo.value,
+      branch: dom.ghBranch.value,
+      token: dom.ghToken.value,
+    });
+    if (!window.AuraCatalog.hasGitHubConfig(cfg)) {
+      showGitHubFeedback("error", "Connect your GitHub repository and token first.");
+      showToast("Connect your GitHub repository and token first.");
+      return;
+    }
+    dom.ghSyncAllBtn.disabled = true;
+    dom.ghPushNowBtn.disabled = true;
+    dom.ghConnectBtn.disabled = true;
+    showGitHubFeedback("info", "Starting full upload of storefront files and assets/ images to GitHub…");
+    try {
+      const summary = await window.AuraCatalog.syncLocalProjectToGitHub(cfg, ({ index, total, path }) => {
+        renderGitHubStatus(`Syncing ${index}/${total}: ${path}`);
+        showGitHubFeedback("info", `Uploading ${index}/${total}: ${path}…`);
+      });
+      renderGitHubStatus(
+        `Synced ${summary.total} files (${summary.uploaded} uploaded, ${summary.skipped} unchanged) ✓`
+      );
+      setSyncBadge(true, "All Files & Images Synced to GitHub ✓");
+      showGitHubFeedback(
+        "success",
+        `Done! ${summary.uploaded} files/images uploaded to ${cfg.owner}/${cfg.repo} (${summary.skipped} unchanged). GitHub Pages will reflect updates within ~1 minute.`
+      );
+      showToast(`Uploaded ${summary.uploaded} files/images to GitHub!`);
+    } catch (err) {
+      renderGitHubStatus("Sync failed");
+      showGitHubFeedback("error", `Full sync failed: ${err.message}`);
+      showToast(err.message);
+    } finally {
+      dom.ghSyncAllBtn.disabled = false;
+      dom.ghPushNowBtn.disabled = false;
+      dom.ghConnectBtn.disabled = false;
+    }
+  });
+
   dom.ghDisconnectBtn.addEventListener("click", () => {
     window.AuraCatalog.clearGitHubConfig();
     populateGitHubForm();
+    showGitHubFeedback(null, "");
     showToast("Disconnected GitHub Sync");
   });
 }
@@ -592,6 +677,9 @@ async function initAdmin() {
   const { data, source } = await window.AuraCatalog.loadCatalog();
   catalog = data;
   const ghConnected = window.AuraCatalog.hasGitHubConfig();
+  if (dom.ghSyncAllBtn) {
+    dom.ghSyncAllBtn.hidden = source !== "server";
+  }
   if (source === "server") {
     setSyncBadge(true, ghConnected ? "Synced to catalog.json + GitHub Ready ✓" : "Synced to catalog.json ✓");
   } else if (ghConnected) {
