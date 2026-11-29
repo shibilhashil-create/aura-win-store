@@ -211,13 +211,32 @@
     };
   }
 
-  function utf8ToBase64(text) {
-    const bytes = new TextEncoder().encode(text);
+  function bytesToBase64(bytes) {
     let binary = "";
     for (let i = 0; i < bytes.length; i += 0x8000) {
       binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     }
     return btoa(binary);
+  }
+
+  function utf8ToBase64(text) {
+    return bytesToBase64(new TextEncoder().encode(text));
+  }
+
+  async function computeGitBlobSha(bytes) {
+    try {
+      if (!global.crypto?.subtle) return null;
+      const header = new TextEncoder().encode(`blob ${bytes.length}\0`);
+      const combined = new Uint8Array(header.length + bytes.length);
+      combined.set(header, 0);
+      combined.set(bytes, header.length);
+      const digest = await global.crypto.subtle.digest("SHA-1", combined);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    } catch {
+      return null;
+    }
   }
 
   function loadGitHubConfig() {
@@ -264,6 +283,23 @@
     return Boolean(c.owner && c.repo && c.token);
   }
 
+  function formatGitHubError(status, errData, fallbackMsg) {
+    const raw = errData?.message || fallbackMsg || `GitHub error (${status})`;
+    if (status === 401) {
+      return "401 Unauthorized — Your Personal Access Token is invalid or expired.";
+    }
+    if (status === 403) {
+      return `403 Forbidden (${raw}) — Make sure the token has Repository permission 'Contents: Read and write' on this repo.`;
+    }
+    if (status === 404) {
+      return `404 Not Found (${raw}) — Check Username, Repository Name, and Branch (try 'main' or 'master').`;
+    }
+    if (status === 409 || status === 422) {
+      return `${status} Conflict (${raw}) — Please click Push again to refresh the file SHA.`;
+    }
+    return `${status}: ${raw}`;
+  }
+
   async function githubPutFile(repoPath, base64Content, commitMessage, cfg) {
     const c = cfg || loadGitHubConfig();
     if (!hasGitHubConfig(c)) {
@@ -277,23 +313,26 @@
     const baseUrl = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(
       c.repo
     )}/contents/${encodedPath}`;
-    const headers = {
+    const readHeaders = {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${c.token}`,
+    };
+    const writeHeaders = {
+      ...readHeaders,
       "Content-Type": "application/json",
     };
 
     let existingSha = null;
-    const getRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(c.branch)}`, {
-      headers,
-      cache: "no-store",
-    });
+    const getRes = await fetch(
+      `${baseUrl}?ref=${encodeURIComponent(c.branch)}&_t=${Date.now()}`,
+      { headers: readHeaders }
+    );
     if (getRes.ok) {
       const existingJson = await getRes.json();
       existingSha = existingJson.sha || null;
     } else if (getRes.status !== 404) {
       const errData = await getRes.json().catch(() => ({}));
-      throw new Error(errData.message || `GitHub read failed (${getRes.status})`);
+      throw new Error(formatGitHubError(getRes.status, errData, "GitHub read failed"));
     }
 
     const body = {
@@ -305,13 +344,13 @@
 
     const putRes = await fetch(baseUrl, {
       method: "PUT",
-      headers,
+      headers: writeHeaders,
       body: JSON.stringify(body),
     });
 
     if (!putRes.ok) {
       const errData = await putRes.json().catch(() => ({}));
-      throw new Error(errData.message || `GitHub commit failed (${putRes.status})`);
+      throw new Error(formatGitHubError(putRes.status, errData, "GitHub commit failed"));
     }
 
     return putRes.json();
@@ -339,23 +378,22 @@
       throw new Error("Enter GitHub Owner, Repository Name, and Token first.");
     }
     const res = await fetch(
-      `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,
+      `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}?_t=${Date.now()}`,
       {
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${c.token}`,
         },
-        cache: "no-store",
       }
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.message || `GitHub connection failed (${res.status})`);
+      throw new Error(formatGitHubError(res.status, data, "GitHub connection failed"));
     }
     return {
       fullName: data.full_name,
       defaultBranch: data.default_branch,
-      canPush: Boolean(data.permissions?.push),
+      canPush: data.permissions ? Boolean(data.permissions.push) : true,
     };
   }
 
@@ -494,6 +532,115 @@
     return { data: normalized, savedToServer, savedToGitHub, githubError };
   }
 
+  async function githubPutBytesIfChanged(repoPath, bytes, commitMessage, cfg) {
+    const c = cfg || loadGitHubConfig();
+    if (!hasGitHubConfig(c)) {
+      throw new Error("GitHub Owner, Repository, and Token are required.");
+    }
+
+    const encodedPath = repoPath
+      .split("/")
+      .map((seg) => encodeURIComponent(seg))
+      .join("/");
+    const baseUrl = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(
+      c.repo
+    )}/contents/${encodedPath}`;
+    const readHeaders = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${c.token}`,
+    };
+    const writeHeaders = {
+      ...readHeaders,
+      "Content-Type": "application/json",
+    };
+
+    const localSha = await computeGitBlobSha(bytes);
+    let existingSha = null;
+    const getRes = await fetch(
+      `${baseUrl}?ref=${encodeURIComponent(c.branch)}&_t=${Date.now()}`,
+      { headers: readHeaders }
+    );
+    if (getRes.ok) {
+      const existingJson = await getRes.json();
+      existingSha = existingJson.sha || null;
+      if (localSha && existingSha === localSha) {
+        return { skipped: true, path: repoPath };
+      }
+    } else if (getRes.status !== 404) {
+      const errData = await getRes.json().catch(() => ({}));
+      throw new Error(formatGitHubError(getRes.status, errData, "GitHub read failed"));
+    }
+
+    const body = {
+      message: commitMessage,
+      content: bytesToBase64(bytes),
+      branch: c.branch,
+    };
+    if (existingSha) body.sha = existingSha;
+
+    const putRes = await fetch(baseUrl, {
+      method: "PUT",
+      headers: writeHeaders,
+      body: JSON.stringify(body),
+    });
+
+    if (!putRes.ok) {
+      const errData = await putRes.json().catch(() => ({}));
+      throw new Error(formatGitHubError(putRes.status, errData, "GitHub commit failed"));
+    }
+
+    return { skipped: false, path: repoPath };
+  }
+
+  async function syncLocalProjectToGitHub(cfg, onProgress) {
+    const c = cfg || loadGitHubConfig();
+    if (!hasGitHubConfig(c)) {
+      throw new Error("Connect your GitHub repository and token first.");
+    }
+
+    const assetsRes = await fetch("/api/assets", { cache: "no-store" });
+    if (!assetsRes.ok) {
+      throw new Error("Run this from the local preview server (localhost:4173) to upload local files.");
+    }
+    const assetPaths = await assetsRes.json();
+    const coreFiles = [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "catalog-store.js",
+      "catalog.json",
+      "admin.html",
+      "admin.css",
+      "admin.js",
+      ".gitignore",
+      "README.md",
+    ];
+    const allPaths = [...assetPaths, ...coreFiles];
+
+    let uploaded = 0;
+    let skipped = 0;
+
+    for (let i = 0; i < allPaths.length; i++) {
+      const filePath = allPaths[i];
+      if (typeof onProgress === "function") {
+        onProgress({ index: i + 1, total: allPaths.length, path: filePath });
+      }
+      const res = await fetch(filePath, { cache: "no-store" });
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      const result = await githubPutBytesIfChanged(
+        filePath,
+        new Uint8Array(buf),
+        `Sync ${filePath} from Aura Win local studio`,
+        c
+      );
+      if (result.skipped) skipped += 1;
+      else uploaded += 1;
+    }
+
+    return { uploaded, skipped, total: allPaths.length };
+  }
+
   async function resetCatalog() {
     return saveCatalog(clone(DEFAULT_CATALOG));
   }
@@ -513,5 +660,6 @@
     testGitHubConnection,
     pushCatalogToGitHub,
     uploadAssetToGitHub,
+    syncLocalProjectToGitHub,
   };
 })(window);
