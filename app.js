@@ -201,7 +201,7 @@ function renderProducts() {
               src="${product.image}"
               alt="${escapeHtml(product.name)}"
               class="product-card__img${product.imageFit === "contain" ? " product-card__img--contain" : ""}"
-              loading="lazy"
+              decoding="async"
             />
             ${product.badge ? `<span class="${badgeClass}">${escapeHtml(product.badge)}</span>` : ""}
           </div>
