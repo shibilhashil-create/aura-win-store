@@ -308,6 +308,17 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Smart Gun -> Ammo Suggestion Bar -->
+  <div class="ammo-upsell-toast" id="ammoSuggestionBar" hidden role="region" aria-label="Recommended Ammo Add-on">
+    <img src="assets/gel-ammo.jpg" alt="Gel Balls Ammo Pack" class="ammo-upsell-toast__img" id="ammoBarImg" />
+    <div class="ammo-upsell-toast__text">
+      <span class="ammo-upsell-kicker">NEED EXTRA AMMO?</span>
+      <strong id="ammoBarTitle">Gel Balls Ammo Pack — ₹49</strong>
+    </div>
+    <button type="button" class="btn btn--primary btn--sm" id="ammoBarAddBtn">+ Add</button>
+    <button type="button" class="ammo-upsell-close" id="ammoBarCloseBtn" aria-label="Dismiss suggestion">×</button>
+  </div>
+
   <!-- Slide-over Cart Drawer -->
   <div class="drawer-backdrop" id="cartBackdrop" aria-hidden="true"></div>
   <aside
@@ -354,6 +365,17 @@
 
       <!-- Cart Summary + Delivery + WhatsApp Checkout Form -->
       <div class="cart-checkout-section" id="cartCheckoutSection">
+        <!-- Smart Gun -> Ammo Upsell Card in Cart -->
+        <div class="cart-ammo-upsell" id="cartAmmoUpsell" hidden>
+          <img src="assets/gel-ammo.jpg" alt="Gel Balls Ammo Pack" id="cartAmmoImg" />
+          <div class="cart-ammo-upsell__info">
+            <span class="ammo-upsell-kicker">RECOMMENDED WITH YOUR BLASTER</span>
+            <strong id="cartAmmoTitle">Gel Balls Ammo Pack</strong>
+            <small id="cartAmmoPrice">Add extra eco-safe beads for just ₹49</small>
+          </div>
+          <button type="button" class="btn btn--primary btn--sm" id="cartAmmoAddBtn">+ Add</button>
+        </div>
+
         <div class="summary-card">
           <div class="summary-row">
             <span>Subtotal</span>
