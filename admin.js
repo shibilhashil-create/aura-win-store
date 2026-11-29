@@ -2,12 +2,24 @@
    Aura Win Admin Panel Logic
    ========================================================= */
 
+// Fixed Admin Passcode
+const ADMIN_PASSCODE = "8075";
+const SESSION_UNLOCK_KEY = "aura_win_admin_unlocked_v1";
+
 let catalog = null;
 let activeAdminCategory = "All";
 let searchQuery = "";
 let availableAssets = [];
+let adminInitialized = false;
 
 const dom = {
+  adminLockScreen: document.getElementById("adminLockScreen"),
+  adminLockForm: document.getElementById("adminLockForm"),
+  adminPassInput: document.getElementById("adminPassInput"),
+  adminPassError: document.getElementById("adminPassError"),
+  adminHeader: document.getElementById("adminHeader"),
+  adminMain: document.getElementById("adminMain"),
+  lockAdminBtn: document.getElementById("lockAdminBtn"),
   syncStatusPill: document.getElementById("syncStatusPill"),
   kpiTotal: document.getElementById("kpiTotal"),
   kpiActive: document.getElementById("kpiActive"),
@@ -673,6 +685,32 @@ function bindEvents() {
   });
 }
 
+async function unlockAndStartAdmin() {
+  dom.adminLockScreen.hidden = true;
+  dom.adminHeader.hidden = false;
+  dom.adminMain.hidden = false;
+
+  if (!adminInitialized) {
+    adminInitialized = true;
+    await initAdmin();
+  }
+}
+
+function lockAdminPanel() {
+  try {
+    sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  dom.adminHeader.hidden = true;
+  dom.adminMain.hidden = true;
+  dom.adminLockScreen.hidden = false;
+  dom.adminPassInput.value = "";
+  dom.adminPassError.textContent = "";
+  dom.adminPassInput.classList.remove("is-invalid");
+  dom.adminPassInput.focus();
+}
+
 async function initAdmin() {
   const { data, source } = await window.AuraCatalog.loadCatalog();
   catalog = data;
@@ -695,4 +733,48 @@ async function initAdmin() {
   bindEvents();
 }
 
-initAdmin();
+function bootAdminGate() {
+  dom.adminLockForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const entered = dom.adminPassInput.value.trim();
+    if (entered === ADMIN_PASSCODE) {
+      dom.adminPassError.textContent = "";
+      dom.adminPassInput.classList.remove("is-invalid");
+      try {
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+      await unlockAndStartAdmin();
+    } else {
+      dom.adminPassInput.classList.add("is-invalid");
+      dom.adminPassError.textContent = "Incorrect passcode. Please try again.";
+      dom.adminPassInput.value = "";
+      dom.adminPassInput.focus();
+    }
+  });
+
+  dom.adminPassInput.addEventListener("input", () => {
+    dom.adminPassInput.classList.remove("is-invalid");
+    dom.adminPassError.textContent = "";
+  });
+
+  if (dom.lockAdminBtn) {
+    dom.lockAdminBtn.addEventListener("click", lockAdminPanel);
+  }
+
+  let isUnlocked = false;
+  try {
+    isUnlocked = sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
+  } catch {
+    isUnlocked = false;
+  }
+
+  if (isUnlocked) {
+    unlockAndStartAdmin();
+  } else {
+    dom.adminPassInput.focus();
+  }
+}
+
+bootAdminGate();
