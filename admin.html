@@ -14,7 +14,53 @@
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body class="admin-body">
-  <header class="site-header">
+  <!-- Admin Passcode Lock Screen -->
+  <section class="admin-lock-screen" id="adminLockScreen" aria-label="Admin Login">
+    <div class="lock-card">
+      <div class="lock-card__brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#awGradLock)" />
+            <path d="M18 7L27 27H22.2L18 17.2L13.8 27H9L18 7Z" fill="#0B1120" />
+            <circle cx="18" cy="23.5" r="2.2" fill="#00D2FF" />
+            <defs>
+              <linearGradient id="awGradLock" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF5A1F" />
+                <stop offset="1" stop-color="#FF8A00" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div>
+          <div class="brand__name">AURA<span>WIN</span></div>
+          <div class="brand__tag">CATALOG ADMIN ACCESS</div>
+        </div>
+      </div>
+
+      <h1>Enter Admin Passcode</h1>
+      <p>Enter your fixed passcode to edit catalog items, pricing, and store settings.</p>
+
+      <form id="adminLockForm" class="lock-form" novalidate>
+        <div class="form-field">
+          <label for="adminPassInput">Admin Passcode</label>
+          <input
+            type="password"
+            id="adminPassInput"
+            inputmode="numeric"
+            autocomplete="current-password"
+            placeholder="Enter passcode"
+            required
+          />
+          <span class="field-error" id="adminPassError"></span>
+        </div>
+        <button type="submit" class="btn btn--primary lock-submit-btn">Unlock Admin Panel</button>
+      </form>
+
+      <a href="index.html" class="lock-back-link">← Back to Storefront</a>
+    </div>
+  </section>
+
+  <header class="site-header" id="adminHeader" hidden>
     <div class="container header-inner admin-header">
       <a href="index.html" class="brand" aria-label="Aura Win Storefront">
         <span class="brand__mark" aria-hidden="true">
@@ -44,12 +90,13 @@
           <input type="file" id="importCatalogInput" accept="application/json,.json" hidden />
         </label>
         <button type="button" class="btn btn--ghost btn--sm" id="resetCatalogBtn">Reset Defaults</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="lockAdminBtn">Lock</button>
         <a href="index.html" class="btn btn--primary btn--sm">View Storefront →</a>
       </div>
     </div>
   </header>
 
-  <main class="container admin-main">
+  <main class="container admin-main" id="adminMain" hidden>
     <!-- KPI Overview -->
     <section class="admin-kpis" aria-label="Catalog Summary">
       <div class="kpi-card">
