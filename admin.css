@@ -242,15 +242,55 @@
 }
 
 .gh-feedback.is-error {
-  background: rgba(255, 77, 109, 0.12);
-  border-color: rgba(255, 77, 109, 0.45);
-  color: #ffb3c1;
+  background: rgba(225, 29, 72, 0.12);
+  border-color: rgba(225, 29, 72, 0.45);
+  color: var(--danger);
 }
 
 .gh-feedback.is-success {
-  background: rgba(37, 211, 102, 0.12);
-  border-color: rgba(37, 211, 102, 0.4);
-  color: #a7f3d0;
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.4);
+  color: var(--accent-emerald);
+}
+
+/* Theme Swatch Selector */
+.theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.theme-pill:hover {
+  border-color: var(--accent-blue);
+}
+
+.theme-pill.is-active {
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 2px rgba(255, 90, 31, 0.22);
+}
+
+.theme-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  flex-shrink: 0;
 }
 
 /* Toolbar */
@@ -307,7 +347,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent-blue);
-  background: rgba(8, 13, 26, 0.55);
+  background: var(--bg-media);
 }
 
 .admin-table tr:last-child td {
@@ -330,7 +370,7 @@
   height: 46px;
   border-radius: 10px;
   object-fit: cover;
-  background: #080d1a;
+  background: var(--bg-media);
   flex-shrink: 0;
 }
 
@@ -461,7 +501,7 @@
   width: min(680px, 100%);
   max-height: 92vh;
   overflow-y: auto;
-  background: #0d1527;
+  background: var(--bg-drawer);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 22px;
@@ -517,7 +557,7 @@
   height: 120px;
   object-fit: cover;
   border-radius: 12px;
-  background: #080d1a;
+  background: var(--bg-media);
 }
 
 .modal-image-inputs {

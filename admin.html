@@ -12,6 +12,12 @@
   />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="admin.css" />
+  <script>
+    try {
+      var t = localStorage.getItem("aura_win_theme_v1");
+      if (t && t !== "light-sporty") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
 </head>
 <body class="admin-body">
   <!-- Admin Passcode Lock Screen -->
@@ -145,6 +151,28 @@
         <div class="form-field">
           <label for="settingUpiName">UPI Merchant Name</label>
           <input type="text" id="settingUpiName" placeholder="e.g. AURA MART" required />
+        </div>
+        <div class="theme-picker" role="group" aria-label="Storefront Theme">
+          <button type="button" class="theme-pill is-active" data-theme-choice="light-sporty">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #ffffff 50%, #ff5a1f 50%)"></span>
+            Crisp Light Sporty
+          </button>
+          <button type="button" class="theme-pill" data-theme-choice="dark-navy">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #080d1a 50%, #00d2ff 50%)"></span>
+            Dark Navy Classic
+          </button>
+          <button type="button" class="theme-pill" data-theme-choice="volt-tactical">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #070a0f 50%, #84cc16 50%)"></span>
+            Volt Tactical
+          </button>
+          <button type="button" class="theme-pill" data-theme-choice="crimson-blaze">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #0d0b10 50%, #ff2e4c 50%)"></span>
+            Crimson Blaze
+          </button>
+          <button type="button" class="theme-pill" data-theme-choice="arcade-neon">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #0b0719 50%, #ff3d9a 50%)"></span>
+            Arcade Neon
+          </button>
         </div>
         <div class="settings-submit">
           <button type="submit" class="btn btn--primary">Save Store Settings</button>

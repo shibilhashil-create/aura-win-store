@@ -10,11 +10,14 @@
   const STORAGE_KEY = "aura_win_catalog_v1";
   const OVERRIDE_KEY = "aura_win_catalog_override_v1";
   const GITHUB_CFG_KEY = "aura_win_github_cfg_v1";
+  const THEME_CACHE_KEY = "aura_win_theme_v1";
+  const VALID_THEMES = ["light-sporty", "dark-navy", "volt-tactical", "crimson-blaze", "arcade-neon"];
 
   const DEFAULT_CATALOG = {
     whatsappNumber: "917012881961",
     upiId: "AURAMART.10030029@csbpay",
     upiName: "AURA MART",
+    theme: "light-sporty",
     deliveryRates: {
       inside_kerala: { label: "Inside Kerala", fee: 50 },
       outside_kerala: { label: "Outside Kerala", fee: 70 },
@@ -199,6 +202,7 @@
         DEFAULT_CATALOG.whatsappNumber,
       upiId: String(base.upiId || DEFAULT_CATALOG.upiId).trim() || DEFAULT_CATALOG.upiId,
       upiName: String(base.upiName || DEFAULT_CATALOG.upiName).trim() || DEFAULT_CATALOG.upiName,
+      theme: VALID_THEMES.includes(base.theme) ? base.theme : DEFAULT_CATALOG.theme,
       deliveryRates: {
         inside_kerala: {
           label: String(rates.inside_kerala?.label || "Inside Kerala"),
@@ -611,6 +615,7 @@
       "index.html",
       "styles.css",
       "app.js",
+      "qr.js",
       "catalog-store.js",
       "catalog.json",
       "admin.html",
@@ -645,12 +650,29 @@
     return { uploaded, skipped, total: allPaths.length };
   }
 
+  function applyTheme(themeId) {
+    const valid = VALID_THEMES.includes(themeId) ? themeId : DEFAULT_CATALOG.theme;
+    if (valid === "light-sporty") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", valid);
+    }
+    try {
+      localStorage.setItem(THEME_CACHE_KEY, valid);
+    } catch {
+      // Ignore storage errors
+    }
+    return valid;
+  }
+
   async function resetCatalog() {
     return saveCatalog(clone(DEFAULT_CATALOG));
   }
 
   global.AuraCatalog = {
     DEFAULT_CATALOG: clone(DEFAULT_CATALOG),
+    VALID_THEMES,
+    applyTheme,
     slugify,
     normalizeCatalog,
     normalizeProduct,

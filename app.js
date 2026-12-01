@@ -100,6 +100,10 @@ const els = {
   upiPaymentPanel: document.getElementById("upiPaymentPanel"),
   upiPanelBadge: document.getElementById("upiPanelBadge"),
   upiPayAmount: document.getElementById("upiPayAmount"),
+  upiQrMerchant: document.getElementById("upiQrMerchant"),
+  upiQrAmountTag: document.getElementById("upiQrAmountTag"),
+  upiDynamicQr: document.getElementById("upiDynamicQr"),
+  upiQrSubId: document.getElementById("upiQrSubId"),
   upiPanelNote: document.getElementById("upiPanelNote"),
   upiMerchantName: document.getElementById("upiMerchantName"),
   upiIdText: document.getElementById("upiIdText"),
@@ -372,11 +376,29 @@ function buildUpiPaymentUri(grandTotal) {
 function updateUpiPaymentUI(grandTotal) {
   if (!els.upiPaymentPanel) return;
   const formatted = formatINR(grandTotal);
+  const upiUri = buildUpiPaymentUri(grandTotal);
+
   if (els.upiPayAmount) els.upiPayAmount.textContent = `Pay ${formatted}`;
   if (els.upiMerchantName) els.upiMerchantName.textContent = UPI_NAME;
   if (els.upiIdText) els.upiIdText.textContent = UPI_ID;
+  if (els.upiQrMerchant) els.upiQrMerchant.textContent = UPI_NAME;
+  if (els.upiQrAmountTag) els.upiQrAmountTag.textContent = formatted;
+  if (els.upiQrSubId) els.upiQrSubId.textContent = UPI_ID;
+
+  if (els.upiDynamicQr && window.AuraQR && Number(grandTotal) > 0) {
+    try {
+      els.upiDynamicQr.innerHTML = window.AuraQR.renderSvg(
+        upiUri,
+        `Scan to pay ${formatted} to ${UPI_NAME} (${UPI_ID})`
+      );
+      els.upiDynamicQr.dataset.upiUri = upiUri;
+    } catch {
+      // Keep fallback static QR image
+    }
+  }
+
   if (els.upiDeepLinkBtn) {
-    els.upiDeepLinkBtn.href = buildUpiPaymentUri(grandTotal);
+    els.upiDeepLinkBtn.href = upiUri;
     els.upiDeepLinkBtn.textContent = `Pay ${formatted} via UPI App`;
   }
 }
@@ -835,6 +857,7 @@ function applyCatalogData(catalogData) {
   UPI_NAME = catalogData.upiName || UPI_NAME;
   DELIVERY_RATES = catalogData.deliveryRates;
   PRODUCTS = catalogData.products;
+  window.AuraCatalog.applyTheme(catalogData.theme);
 
   const insideFeeEl = document.getElementById("regionInsideFee");
   const outsideFeeEl = document.getElementById("regionOutsideFee");

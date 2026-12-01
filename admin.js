@@ -31,6 +31,7 @@ const dom = {
   settingOutsideFee: document.getElementById("settingOutsideFee"),
   settingUpiId: document.getElementById("settingUpiId"),
   settingUpiName: document.getElementById("settingUpiName"),
+  themePills: document.querySelectorAll("[data-theme-choice]"),
   githubSyncForm: document.getElementById("githubSyncForm"),
   ghOwner: document.getElementById("ghOwner"),
   ghRepo: document.getElementById("ghRepo"),
@@ -180,6 +181,10 @@ function renderSettings() {
   dom.settingOutsideFee.value = String(catalog.deliveryRates.outside_kerala.fee);
   if (dom.settingUpiId) dom.settingUpiId.value = catalog.upiId || "AURAMART.10030029@csbpay";
   if (dom.settingUpiName) dom.settingUpiName.value = catalog.upiName || "AURA MART";
+  const activeTheme = window.AuraCatalog.applyTheme(catalog.theme);
+  dom.themePills.forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.themeChoice === activeTheme);
+  });
 }
 
 function getFilteredProducts() {
@@ -352,6 +357,16 @@ function bindEvents() {
     if (dom.settingUpiId) catalog.upiId = dom.settingUpiId.value.trim() || catalog.upiId;
     if (dom.settingUpiName) catalog.upiName = dom.settingUpiName.value.trim() || catalog.upiName;
     await persistCatalog("Store & delivery settings saved!");
+  });
+
+  // Storefront theme pills
+  dom.themePills.forEach((pill) => {
+    pill.addEventListener("click", async () => {
+      const nextTheme = window.AuraCatalog.applyTheme(pill.dataset.themeChoice);
+      catalog.theme = nextTheme;
+      renderSettings();
+      await persistCatalog(`Theme switched to "${pill.textContent.trim()}"`);
+    });
   });
 
   // Search & category filter

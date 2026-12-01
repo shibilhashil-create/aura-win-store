@@ -15,6 +15,12 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var t = localStorage.getItem("aura_win_theme_v1");
+      if (t && t !== "light-sporty") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- Top Promo Strip -->
@@ -505,7 +511,14 @@
             Scan the QR or pay directly via any UPI app with the exact order amount.
           </p>
           <div class="upi-qr-frame">
-            <img src="assets/upi-qr.jpg" alt="Aura Mart UPI QR Scanner" class="upi-qr-img" />
+            <div class="upi-qr-frame__top">
+              <strong id="upiQrMerchant">AURA MART</strong>
+              <span id="upiQrAmountTag">₹0</span>
+            </div>
+            <div class="upi-qr-svg" id="upiDynamicQr">
+              <img src="assets/upi-qr.jpg" alt="Aura Mart UPI QR Scanner" class="upi-qr-img" />
+            </div>
+            <div class="upi-qr-frame__sub" id="upiQrSubId">AURAMART.10030029@csbpay</div>
           </div>
           <div class="upi-id-row">
             <div>
@@ -534,6 +547,7 @@
     </div>
   </aside>
 
+  <script src="qr.js"></script>
   <script src="catalog-store.js"></script>
   <script src="app.js"></script>
 </body>
